@@ -76,7 +76,7 @@ def _blank(target):
             "profile": {"name": None, "rank": None, "bio": None, "interests": None,
                         "keywords": None, "office": None, "address": None}}
 
-CONFIG = {2005: _blank("20050815"), 2015: _blank("20150815"), 2025: _blank("20250815")}
+CONFIG = {y: _blank(f"{y}0815") for y in (2005, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025)}
 
 # Roster pages chosen by hand from discover output (see PROGRESS.md change log).
 # 2005: the site is a frameset; the faculty-only list is the inner frame (Fr1), so that frame
@@ -98,13 +98,34 @@ CONFIG[2015]["profile_regex"] = r"/lawweb/[Ff]aculty\.nsf/FHPbI/\d+$"   # facult
 CONFIG[2025]["roster_url"] = "https://www.law.virginia.edu/faculty/directory/faculty?faculty_type=521"
 CONFIG[2025]["roster_window_days"] = 120
 # /faculty/profile/<computing id>/<number>; the number is the old FHPbI ID (e.g. Deeks 2378410 in 2015 and 2025)
-CONFIG[2025]["profile_regex"] = r"/faculty/profile/[a-z0-9]+/\d+$"
+CONFIG[2025]["profile_regex"] = r"(/faculty/profile/[a-z0-9]+/\d+|law\.virginia\.edu/wang)$"
 CONFIG[2025]["extractor"] = "law_drupal_2025"           # 2025 Drupal profiles: standard field classes
 # Roster cards carry name, titles and room, used when a profile isn't archived (3 of 103).
 CONFIG[2025]["item"] = "div.view-faculty-staff div.views-row"
 CONFIG[2025]["name"] = ".field--name-title"
 CONFIG[2025]["title"] = ".field--name-field-position-title .field__item"
 CONFIG[2025]["roster_office"] = ".field--name-field-office"
+
+# 2016: still the Lotus Notes site; same page and profile pattern as 2015.
+# resident.htm includes visiting and other-school faculty, as in 2015 (broader than 2019+).
+CONFIG[2016]["roster_url"] = "http://www.law.virginia.edu/html/faculty/resident.htm"   # snapshot 20160814123013 (1 day)
+CONFIG[2016]["profile_regex"] = CONFIG[2015]["profile_regex"]
+CONFIG[2016]["extractor"] = "law_fhp_2015"
+
+# 2019 and 2022: Drupal 7 site (older template than 2025). The Resident filter page
+# (?faculty_type=521) isn't archived within 120 days, and the full directory adds ~19 emeritus
+# faculty with no type label on the cards. So use the "Quick Guide to Resident Faculty":
+# all letters on one page (87 people in 2019, 103 in 2022; each linked twice).
+# Snapshots: 2019 = 20190718003252 (28 days), 2022 = 20220928055030 (44 days).
+# 2017 and 2018 are also Drupal 7, so the switch from Lotus Notes was between Aug 2016 and Aug 2017.
+# 2017: the homepage redirects to content.law.virginia.edu, and the Quick Guide and profiles were
+#       archived only under that host (20170901033925, 17 days; 90 people).
+# 2018: back on www (20180709110316, 37 days; 88 people).
+for _y in (2017, 2018, 2019, 2022):
+    CONFIG[_y]["roster_url"] = ("http://content.law.virginia.edu/faculty/resident-quick-guide" if _y == 2017
+                                else "https://www.law.virginia.edu/faculty/resident-quick-guide")
+    CONFIG[_y]["profile_regex"] = r"/faculty/profile/[^/]+/[^/?#]+$"
+    CONFIG[_y]["extractor"] = "law_drupal7_2019"   # Drupal 7 template, 2017-2022 (2017/2018: verify after fetch)
 
 # Profile extractors (structure-based; CSS selectors alone can't reach these fields).
 # Name of a function in EXTRACTORS; it overrides the CSS selectors in CONFIG[year]["profile"].
@@ -479,7 +500,7 @@ def roster_entries(cfg, page):
         for a in soup.find_all("a", href=True):
             link = urldefrag(urljoin(page["url"], a["href"]))[0]
             if re.search(cfg["profile_regex"], link) and txt(a):
-                yield txt(a), "", link, ""
+                yield _norm(txt(a)), "", link, ""   # _norm: old pages wrap names across lines
 
 
 def _norm(s):
@@ -587,8 +608,42 @@ def law_drupal_2025(soup):
             "_address": addr}
 
 
+def law_drupal7_2019(soup):
+    """Law 2019-2022 Drupal 7 profile (older template than 2025). Views fields: h1.title (name),
+    .views-field-field-position-title li (titles; the block appears twice, identically, so take the
+    first), .views-field-field-office-number (Room), .views-field-field-bio-expertise li (stated
+    expertise), bio = div#biography. School address from the footer text ("580 Massie Road ...")."""
+    def field_text(sel):
+        el = soup.select_one(sel)
+        if not el:
+            return ""
+        lab = el.select_one(".views-label")
+        if lab:
+            lab.extract()
+        return _norm(el.get_text(" "))
+    tblock = soup.select_one(".views-field-field-position-title")
+    titles = [_norm(li.get_text(" ")) for li in tblock.find_all("li")] if tblock else []
+    if tblock and not titles:
+        titles = [_norm(tblock.get_text(" "))]
+    exp = soup.select_one(".views-field-field-bio-expertise")
+    keywords = [_norm(li.get_text(" ")) for li in exp.find_all("li")] if exp else []
+    bio_el = soup.select_one("div#biography")
+    bio = ""
+    if bio_el:
+        paras = [_norm(p.get_text(" ")) for p in bio_el.find_all(["p", "li"])] or [_norm(bio_el.get_text(" "))]
+        bio = "\n".join(p for p in paras if p)
+    m = re.search(r"(\d+ [A-Z][\w ]+?(?:Road|Rd|Street|St|Avenue|Ave)\.?,? Charlottesville, VA \d{5})",
+                  _norm(soup.get_text(" ")))
+    name = soup.select_one("h1.title")
+    return {"name": _norm(name.get_text(" ")) if name else "",
+            "rank": " | ".join(t for t in titles if t),
+            "office_number": field_text(".views-field-field-office-number"),
+            "bio": bio, "research_interests": "", "keywords": " | ".join(k for k in keywords if k),
+            "_address": m.group(1) if m else ""}
+
+
 EXTRACTORS = {"law_notes_directory_card": law_notes_directory_card, "law_fhp_2015": law_fhp_2015,
-              "law_drupal_2025": law_drupal_2025}
+              "law_drupal7_2019": law_drupal7_2019, "law_drupal_2025": law_drupal_2025}
 
 
 def parse_profile(cfg, year, soup):
@@ -636,8 +691,9 @@ def parse_year(year):
     by_url = {p["url"]: p for p in manifest}
     # Loose key: the manifest may hold the Archive's spelling of a URL (":80" in the host) and the
     # roster may link one page as both Faculty.nsf and faculty.nsf.
-    def url_key(u):
-        return re.sub(r"^(https?://[^/]+):80(?=/|$)", r"\1", u).lower()
+    def url_key(u):   # also ignores http vs https (2018: roster https, Archive captures http://...:80)
+        u = re.sub(r"^https?://", "", u.lower())
+        return re.sub(r"^([^/]+):(80|443)(?=/|$)", r"\1", u)
     by_url_ci = {url_key(p["url"]): p for p in manifest}
     roster_pages = [p for p in manifest if p["status"] == "ok" and p["role"] in ("roster", "pagination")]
     rows, seen, empty_flag = [], set(), False

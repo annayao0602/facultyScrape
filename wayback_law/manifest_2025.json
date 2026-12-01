@@ -792,6 +792,14 @@
   },
   {
     "role": "profile",
+    "url": "https://www.law.virginia.edu/wang",
+    "timestamp": "20250711133032",
+    "days_from_target": 35,
+    "cache_file": "wayback_law/cache/20250711133032_2b515b0ffdeb763a.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
     "url": "https://www.law.virginia.edu/faculty/profile/ss4xd/2088622",
     "timestamp": "20250618211407",
     "days_from_target": 58,

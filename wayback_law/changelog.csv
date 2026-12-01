@@ -1,4 +1,9 @@
 year,target,roster_url,roster_snapshot_ts,roster_days_from_target,roster_pages_missing,profiles_linked,profiles_archived,records_parsed,roster_method,flag,url_changed_from_prev,page_structure,capture_completeness
 2005,20050815,http://www.law.virginia.edu/lawweb/faculty.nsf/FDBN?OpenView&ExpandView,20060829194319,379,0,78,78,78,profile-link heuristic,,,,
 2015,20150815,http://www.law.virginia.edu/html/faculty/resident.htm,20150811030108,4,0,121,121,121,profile-link heuristic,,Y: /lawweb/faculty.nsf/FDBN -> /html/faculty/resident.htm,,
-2025,20250815,https://www.law.virginia.edu/faculty/directory/faculty?faculty_type=521,20250524222938,83,0,103,100,104,css,,Y: /html/faculty/resident.htm -> /faculty/directory/faculty,,
+2016,20160815,http://www.law.virginia.edu/html/faculty/resident.htm,20160814123013,1,0,110,96,110,profile-link heuristic,,N,,
+2017,20170815,http://content.law.virginia.edu/faculty/resident-quick-guide,20170901033925,17,0,90,90,90,profile-link heuristic,,Y: /html/faculty/resident.htm -> /faculty/resident-quick-guide,,
+2018,20180815,https://www.law.virginia.edu/faculty/resident-quick-guide,20180709110316,37,0,88,87,88,profile-link heuristic,,N,,
+2019,20190815,https://www.law.virginia.edu/faculty/resident-quick-guide,20190718003252,28,0,87,86,87,profile-link heuristic,,N,,
+2022,20220815,https://www.law.virginia.edu/faculty/resident-quick-guide,20220928055030,44,0,103,103,103,profile-link heuristic,,N,,
+2025,20250815,https://www.law.virginia.edu/faculty/directory/faculty?faculty_type=521,20250524222938,83,0,104,101,104,css,,Y: /faculty/resident-quick-guide -> /faculty/directory/faculty,,

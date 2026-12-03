@@ -121,11 +121,34 @@ CONFIG[2016]["extractor"] = "law_fhp_2015"
 # 2017: the homepage redirects to content.law.virginia.edu, and the Quick Guide and profiles were
 #       archived only under that host (20170901033925, 17 days; 90 people).
 # 2018: back on www (20180709110316, 37 days; 88 people).
-for _y in (2017, 2018, 2019, 2022):
+# 2020: 20200928215159 (44 days; 90 people). 2021: 20210728032252 (18 days; 99 people).
+# Neither year has the Resident filter page archived within 120 days.
+for _y in (2017, 2018, 2019, 2020, 2021, 2022):
     CONFIG[_y]["roster_url"] = ("http://content.law.virginia.edu/faculty/resident-quick-guide" if _y == 2017
                                 else "https://www.law.virginia.edu/faculty/resident-quick-guide")
     CONFIG[_y]["profile_regex"] = r"/faculty/profile/[^/]+/[^/?#]+$"
     CONFIG[_y]["extractor"] = "law_drupal7_2019"   # Drupal 7 template, 2017-2022 (2017/2018: verify after fetch)
+
+# 2023 and 2024: current template, same Resident filter page and roster cards as 2025.
+# 2024: 20240817114457 (2 days; 107 people; includes the /wang link). The Quick Guide isn't archived within 120 days.
+# 2023 is the template-switch year: the Quick Guide is archived on Drupal 7 (20230606053523, 70 days, 104 people)
+#   and the Resident filter on the new template (20230926023607, 42 days, 105 people). Use the Resident filter:
+#   closer, and the same definition as 2024-2025. Profile captures may be on either template, so auto-detect.
+for _y in (2023, 2024):
+    for _k in ("roster_url", "roster_window_days", "profile_regex", "item", "name", "title", "roster_office"):
+        CONFIG[_y][_k] = CONFIG[2025][_k]
+    CONFIG[_y]["extractor"] = "law_drupal_auto" if _y == 2023 else "law_drupal_2025"
+
+# roster_additions: people confirmed by hand as on the faculty that year but missing from the archived
+# roster page. Their profile is fetched within the normal window and the row's method says "manual addition".
+# 2023: Szeptycki is on every Quick Guide capture through 20230606 and on the 2024 Resident filter, but on no
+# Resident filter capture Sep 2023-Mar 2024 (probably filed under another faculty type for a while).
+# Confirmed by hand 2026-12-03 that he didn't leave. Profile archived 20230619 (57 days).
+CONFIG[2023]["roster_additions"] = [
+    {"name": "Leon Szeptycki", "link": "https://www.law.virginia.edu/faculty/profile/ls9u/1213470",
+     "source_url": "https://www.law.virginia.edu/faculty/resident-quick-guide", "source_ts": "20230606053523",
+     "note": "on the Jun 2023 Quick Guide; missing from the Resident filter; confirmed by hand"},
+]
 
 # Profile extractors (structure-based; CSS selectors alone can't reach these fields).
 # Name of a function in EXTRACTORS; it overrides the CSS selectors in CONFIG[year]["profile"].
@@ -363,6 +386,8 @@ def fetch_year(session, year, profiles=True):
         print(f"[{year}] WARNING: profile_regex not set; only roster pages will be fetched. "
               f"Run inspect on the roster, set profile_regex, then fetch again (cache is reused).")
     queue, seen, pages = [("roster", cfg["roster_url"])], set(), []
+    if profiles:   # people confirmed by hand but missing from the archived roster (see roster_additions)
+        queue += [("profile", a["link"]) for a in cfg.get("roster_additions", [])]
     while queue:
         role, url = queue.pop(0)
         url = urldefrag(url)[0]
@@ -642,8 +667,15 @@ def law_drupal7_2019(soup):
             "_address": m.group(1) if m else ""}
 
 
+def law_drupal_auto(soup):
+    """Template-switch years (2023): each profile capture may be on either Drupal template.
+    The current template has h1.page-title; Drupal 7 has h1.title."""
+    return law_drupal_2025(soup) if soup.select_one("h1.page-title") else law_drupal7_2019(soup)
+
+
 EXTRACTORS = {"law_notes_directory_card": law_notes_directory_card, "law_fhp_2015": law_fhp_2015,
-              "law_drupal7_2019": law_drupal7_2019, "law_drupal_2025": law_drupal_2025}
+              "law_drupal7_2019": law_drupal7_2019, "law_drupal_2025": law_drupal_2025,
+              "law_drupal_auto": law_drupal_auto}
 
 
 def parse_profile(cfg, year, soup):
@@ -699,48 +731,54 @@ def parse_year(year):
     rows, seen, empty_flag = [], set(), False
     roster_method = "css" if cfg["item"] else ("profile-link heuristic" if cfg["profile_regex"] else "none")
 
+    entries = []   # (name, roster_title, link, roster_office, roster_source_url, roster_snapshot_ts, roster_method)
     for rp in roster_pages:
         if len(soup_of(rp["cache_file"]).get_text(strip=True)) < 500:
             empty_flag = True  # likely a JS-rendered shell
-        for name, roster_title, link, roster_office in roster_entries(cfg, rp):
-            key = re.sub(r"\s+", " ", name).strip().lower()
-            if not key or key in seen:
-                continue
-            seen.add(key)
-            row = {"year": year, "name": name, "website_link": link or NOT_PRESENT,
-                   "roster_source_url": rp["url"], "roster_snapshot_ts": rp["timestamp"]}
-            prof = by_url.get(link) or by_url_ci.get(url_key(link))
-            if prof and prof["status"] == "ok":
-                data, office_method = parse_profile(cfg, year, soup_of(prof["cache_file"]))
-                rank = data["rank"] or roster_title
-                row.update({
-                    "name": data["name"] or name,
-                    "rank": rank or NOT_PRESENT,
-                    "bio": data["bio"] or NOT_PRESENT,
-                    "research_interests": data["research_interests"] or NOT_PRESENT,
-                    "keywords": data["keywords"] or NOT_PRESENT,
-                    "dept_address": data["address"] or cfg["dept_address"] or NOT_PRESENT,
-                    "office_number": data["office_number"] or NOT_PRESENT,
-                    "orcid": data["orcid"], "google_scholar": data["google_scholar"], "ssrn": data["ssrn"],
-                    "profile_snapshot_ts": prof["timestamp"],
-                    "profile_days_from_target": prof["days_from_target"],
-                    "method": f"roster:{roster_method}; profile:{office_method}" if cfg.get("extractor") else
-                              f"roster:{roster_method}; profile:css" +
-                              (f"; office:{office_method}" if office_method else ""),
-                })
-            else:
-                code = NOT_ARCHIVED if prof else NOT_PRESENT  # no profile link at all -> not_present
-                row.update({
-                    "rank": roster_title or code,
-                    "bio": code, "research_interests": code, "keywords": code,
-                    "dept_address": cfg["dept_address"] or code, "office_number": roster_office or code,
-                    "orcid": NA if year < ORCID_START else code,
-                    "google_scholar": NA if year < SCHOLAR_START else code,
-                    "ssrn": code, "profile_snapshot_ts": "", "profile_days_from_target": "",
-                    "method": f"roster:{roster_method}; profile:{code}" +
-                              ("; rank/office from roster" if roster_title or roster_office else ""),
-                })
-            rows.append(row)
+        entries += [(*e, rp["url"], rp["timestamp"], roster_method) for e in roster_entries(cfg, rp)]
+    for a in cfg.get("roster_additions", []):
+        entries.append((a["name"], "", a["link"], "", a["source_url"], a["source_ts"],
+                        f"manual addition ({a['note']})"))
+
+    for name, roster_title, link, roster_office, src_url, src_ts, r_method in entries:
+        key = re.sub(r"\s+", " ", name).strip().lower()
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        row = {"year": year, "name": name, "website_link": link or NOT_PRESENT,
+               "roster_source_url": src_url, "roster_snapshot_ts": src_ts}
+        prof = by_url.get(link) or by_url_ci.get(url_key(link))
+        if prof and prof["status"] == "ok":
+            data, office_method = parse_profile(cfg, year, soup_of(prof["cache_file"]))
+            rank = data["rank"] or roster_title
+            row.update({
+                "name": data["name"] or name,
+                "rank": rank or NOT_PRESENT,
+                "bio": data["bio"] or NOT_PRESENT,
+                "research_interests": data["research_interests"] or NOT_PRESENT,
+                "keywords": data["keywords"] or NOT_PRESENT,
+                "dept_address": data["address"] or cfg["dept_address"] or NOT_PRESENT,
+                "office_number": data["office_number"] or NOT_PRESENT,
+                "orcid": data["orcid"], "google_scholar": data["google_scholar"], "ssrn": data["ssrn"],
+                "profile_snapshot_ts": prof["timestamp"],
+                "profile_days_from_target": prof["days_from_target"],
+                "method": f"roster:{r_method}; profile:{office_method}" if cfg.get("extractor") else
+                          f"roster:{r_method}; profile:css" +
+                          (f"; office:{office_method}" if office_method else ""),
+            })
+        else:
+            code = NOT_ARCHIVED if prof else NOT_PRESENT  # no profile link at all -> not_present
+            row.update({
+                "rank": roster_title or code,
+                "bio": code, "research_interests": code, "keywords": code,
+                "dept_address": cfg["dept_address"] or code, "office_number": roster_office or code,
+                "orcid": NA if year < ORCID_START else code,
+                "google_scholar": NA if year < SCHOLAR_START else code,
+                "ssrn": code, "profile_snapshot_ts": "", "profile_days_from_target": "",
+                "method": f"roster:{r_method}; profile:{code}" +
+                          ("; rank/office from roster" if roster_title or roster_office else ""),
+            })
+        rows.append(row)
 
     path = OUT / f"faculty_{year}.csv"
     with open(path, "w", newline="", encoding="utf-8") as f:
@@ -791,39 +829,94 @@ def write_changelog(entries):
     print(f"change log -> {path}")
 
 
+def profile_ids(link):
+    """(computing_id, profile_number) from a profile URL; either may be "".
+    Drupal (2017+): /faculty/profile/<computing id>/<number>. Lotus Notes (2015-16): FHPbI/<number>.
+    A few Drupal links end in the computing ID instead of a number (Magill: /profile/mem2a/mem2a).
+    2005 Notes document links carry neither."""
+    m = re.search(r"/faculty/profile/([^/?#]+)/([^/?#]+)", link or "")
+    if m:
+        return m.group(1).lower(), (m.group(2) if m.group(2).isdigit() else "")
+    m = re.search(r"/FHPbI/(\d+)", link or "", re.I)
+    return ("", m.group(1)) if m else ("", "")
+
+
 def write_people(all_rows):
-    """Person-level seed table. Name-based keys only; review and merge variants by hand,
-    then add identifiers found off-site (ORCID API, manual Scholar lookup) with match confidence."""
+    """Person-level seed table. Rows are linked into one person when they share any of:
+    normalized name, computing ID, profile number or ORCID (so a changed name or a changed
+    profile number doesn't split a person). People whose rows carry more than one computing ID
+    or name key are flagged in review_note for a by-hand check."""
     def norm(n):
         n = re.sub(r"\b(Prof(essor)?|Dr|Mr|Ms|Mrs|J\.?D|Ph\.?D|LL\.?M|Esq)\b\.?", "", n, flags=re.I)
         return re.sub(r"[^a-z ]", "", re.sub(r"\s+", " ", n).lower()).strip()
 
-    people = {}
+    parent = {}                                   # union-find over identifier keys
+
+    def find(x):
+        parent.setdefault(x, x)
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    keyed = []
     for r in all_rows:
         k = norm(r["name"])
         if not k:
             continue
-        p = people.setdefault(k, {"person_id": "", "name_key": k, "name_variants": set(),
-                                  "years": set(), "orcid": set(), "google_scholar": set(), "ssrn": set()})
+        cid, num = profile_ids(r.get("website_link", ""))
+        orcid = r["orcid"] if r["orcid"] not in (NOT_PRESENT, NOT_ARCHIVED, NA) else ""
+        keys = [f"name:{k}"] + [f"{t}:{v}" for t, v in (("cid", cid), ("num", num), ("orcid", orcid)) if v]
+        for other in keys[1:]:
+            parent[find(other)] = find(keys[0])
+        find(keys[0])
+        keyed.append((keys[0], k, cid, num, r))
+
+    people = {}
+    for key0, k, cid, num, r in keyed:
+        p = people.setdefault(find(key0), {"name_keys": Counter(), "name_variants": set(), "years": set(),
+                                           "computing_id": set(), "profile_number": set(),
+                                           "orcid": set(), "google_scholar": set(), "ssrn": set()})
+        p["name_keys"][k] += 1
         p["name_variants"].add(r["name"])
         p["years"].add(str(r["year"]))
+        if cid:
+            p["computing_id"].add(cid)
+        if num:
+            p["profile_number"].add(num)
         for f in ("orcid", "google_scholar", "ssrn"):
             if r[f] not in (NOT_PRESENT, NOT_ARCHIVED, NA):
                 p[f].add(r[f])
+
     path = OUT / "people.csv"
-    cols = ["person_id", "name_key", "name_variants", "years", "orcid", "google_scholar", "ssrn",
-            "id_source", "match_confidence"]
+    cols = ["person_id", "name_key", "name_variants", "years", "computing_id", "profile_number",
+            "orcid", "google_scholar", "ssrn", "id_source", "match_confidence", "review_note"]
+    rows_out = []
+    for p in people.values():
+        name_key = p["name_keys"].most_common(1)[0][0]
+        notes = []
+        if len(p["computing_id"]) > 1:
+            notes.append("more than one computing ID")
+        if len(p["name_keys"]) > 1:
+            notes.append("name differs across years")
+        if len(p["profile_number"]) > 1:
+            notes.append("profile number changed")
+        rows_out.append((name_key, p, notes))
+    flagged = 0
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols)
         w.writeheader()
-        for i, (k, p) in enumerate(sorted(people.items()), 1):
+        for i, (name_key, p, notes) in enumerate(sorted(rows_out, key=lambda t: t[0]), 1):
             ids_on_page = any(p[f] for f in ("orcid", "google_scholar", "ssrn"))
-            w.writerow({"person_id": f"LAW{i:04d}", "name_key": k,
+            flagged += bool(notes)
+            w.writerow({"person_id": f"LAW{i:04d}", "name_key": name_key,
                         **{f: "; ".join(sorted(p[f])) for f in
-                           ("name_variants", "years", "orcid", "google_scholar", "ssrn")},
+                           ("name_variants", "years", "computing_id", "profile_number",
+                            "orcid", "google_scholar", "ssrn")},
                         "id_source": "law website" if ids_on_page else "",
-                        "match_confidence": "high (on own profile)" if ids_on_page else ""})
-    print(f"people table ({len(people)} people) -> {path}")
+                        "match_confidence": "high (on own profile)" if ids_on_page else "",
+                        "review_note": "; ".join(notes)})
+    print(f"people table ({len(people)} people, {flagged} flagged for review) -> {path}")
 
 
 # ----------------------------------------------------------------------------

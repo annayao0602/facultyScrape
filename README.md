@@ -46,12 +46,12 @@ Four of them have no faculty section and produce no rows: `ureg_c9_e530`, `ureg_
 ### `wayback_law/`: Law website data
 | File | Contents |
 |---|---|
-| `faculty_{2005,2015,2025}.csv` | **Main website output:** one row per person per year (name, rank, bio, keywords, office, identifiers, snapshot provenance, missingness codes) |
-| `people.csv` | Draft person table keyed by name; not reviewed |
+| `faculty_<year>.csv` (2005, 2015–2025) | **Main website output:** one row per person per year (name, rank, bio, keywords, office, identifiers, snapshot provenance, missingness codes) |
+| `people.csv` | Draft person table: rows linked by name, computing ID, profile number or ORCID; `review_note` flags cases to check |
 | `changelog.csv` | Roster URL, snapshot date and coverage per year |
 | `manifest_{year}.json` | Every page fetched: URL, snapshot timestamp, days from the target date, cache file, status |
 | `discover_{year}.csv`, `homepage_links_{year}.csv`, `homepage_captures_{year}.csv` | Candidate pages the rosters were chosen from |
-| `cache/` | Raw archived pages (about 310, 20 MB), used by `parse`. They can be downloaded again, but slowly |
+| `cache/` | Raw archived pages, used by `parse`. They can be downloaded again, but slowly |
 | `match/match_{2005,2015}.csv`, `match/match_summary.csv` | Matcher results and agreement rates; recreated on every run |
 | `match/match_decisions.csv` | **Hand decisions on doubtful name pairs.** The only file in `match/` that can't be recreated |
 
@@ -64,7 +64,8 @@ python ureg_layout_a_parser.py --folder ureg_pages   --prefix layout_a
 python ureg_layout_a_parser.py --folder ureg_pages_b --prefix layout_b
 python ureg_layout_a_parser.py --folder ureg_pages_c --prefix layout_c
 python combine_ureg_rosters.py
-python wayback_law_scraper.py parse --year 2005 --year 2015 --year 2025   # reads the cache; no network
+python wayback_law_scraper.py parse --year 2005 --year 2015 --year 2016 --year 2017 --year 2018 --year 2019 \
+    --year 2020 --year 2021 --year 2022 --year 2023 --year 2024 --year 2025   # reads the cache; no network
 python match_web_ureg.py
 ```
 

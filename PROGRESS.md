@@ -5,7 +5,7 @@ Running record of what has been built, what was found, what was decided and why,
 1. **Whoever works in this repo next** (including Claude Code): how each script works, how to run it, its current state, and the known quirks.
 2. **A researcher replicating this at another university:** the general procedure is stated alongside UVA's results.
 
-**Last updated:** 2026-11-19
+**Last updated:** 2026-12-03
 
 ---
 
@@ -20,32 +20,35 @@ A dataset of all UVA faculty by school/department by year (2000–present), plus
 | 0 | Source inventory (catalogs, schools, coverage matrix) | ✅ Done |
 | 1 | Registrar (ureg) rosters 2005–2015 | ✅ Parsed and combined. By-hand fixes and inclusion decisions open (§9) |
 | 2 | Website enrichment for 2005–2015, school by school | 🟡 **In progress: Law pilot.** 2005 and 2015 fetched, parsed and matched to ureg (§5.9) |
-| 3 | 2016–present, Wayback only | 🟡 **Law 2016–2019, 2022, 2025 fetched + parsed** (§5.10, §5.11). Law 2020–21, 2023–24 and other schools not started |
+| 3 | 2016–present, Wayback only | 🟡 **Law 2016–2025 fetched + parsed** (§5.10–5.12). Other schools not started |
 | 4 | 2000–2004 from print Records | ⬜ Scope undecided |
 
 ### Immediate next step
-Law 2005, 2015 and 2025 are fetched and parsed. 2005 and 2015 are matched to the ureg: 91% (2006) and 98% (2015) of ureg regular faculty are found on the website (§5.9). 2025 has no ureg; its roster is the site's "Resident Faculty" filter (§5.10). Law 2016–2019 and 2022 are also fetched and parsed (§5.11). The site moved from Lotus Notes to Drupal between Aug 2016 and Aug 2017. 2017 and 2018 are also fetched and parsed (90 and 88 resident faculty). **Next:** fill 2020, 2021, 2023 and 2024. Drupal 7 years copy the 2019 settings; check each year's homepage first in case the 2025 template arrived earlier. **Always parse all years in one command**: `people.csv` and `changelog.csv` are rebuilt from the years passed. Other candidates: step 5a (2005 bios), step 6 (`fhpmediasub` keywords), step 8 (Python vs. LLM).
+**Law website data so far:** 2005 and 2015–2025 are fetched and parsed (12 years, 1,184 person-years). 2005 and 2015 are matched to the ureg: 91% (2006) and 98% (2015) of ureg regular faculty are found on the website (§5.9). The site moved from Lotus Notes to Drupal 7 between Aug 2016 and Aug 2017, and to the current Drupal template between Jun and Sep 2023 (§5.10–5.12).
 
-### Repo layout (expected)
+**Now:** Law website years 2005 and 2015–2025 are fetched and parsed, and `people.csv` links people across years by name, computing ID, profile number or ORCID (192 people; §5.12). Next: review `people.csv` by hand.
+
+Always **parse all years in one command** (`people.csv` and `changelog.csv` are rebuilt from the years passed). Other candidates afterwards: step 5a (2005 bios), step 6 (`fhpmediasub` keywords), step 8 (Python vs. LLM).
+
+### Repo layout
+See [README.md](README.md) for a file-by-file guide (added 2026-11-28).
 ```
 facultyScrape/
+├── README.md                      what each file and folder is
 ├── PROGRESS.md                    this file
 ├── ureg_layout_a_parser.py        Registrar faculty-list parser (all layouts, despite the name)
 ├── combine_ureg_rosters.py        merges layout A/B/C rosters into one 2005–2015 table
-├── wayback_law_scraper.py         Wayback Machine roster + profile scraper (Law pilot)
-├── enumerate_catalogs.py          catalog enumeration (written; console method used instead)
-├── ureg_parser.py                 early generic parser (superseded; can be deleted)
+├── wayback_law_scraper.py         Wayback Machine roster + profile scraper (Law)
+├── match_web_ureg.py              website ↔ ureg matcher
 ├── manifest_layout_a.csv          example manifest (superseded by --folder mode)
-├── ureg_catalogs.csv              every catoid: Record type, year, faculty listing, layout
-├── school_names.csv               name-in-Record → canonical school
-├── school_year_matrix.csv         12 schools × 2000–2026 coverage matrix
-├── school_year_matrix_heatmap.png coverage figure
-├── ureg_pages/                    saved Registrar pages, layout A (2005–2009)   [gitignored]
-├── ureg_pages_b/                  saved Registrar pages, layout B (2010)        [gitignored]
-├── ureg_pages_c/                  saved Registrar pages, layout C (2011–2015)   [gitignored]
+├── ureg_pages/                    saved Registrar pages, layout A (2005–2009)   [tracked; *.html ignored for new files]
+├── ureg_pages_b/                  saved Registrar pages, layout B (2010)
+├── ureg_pages_c/                  saved Registrar pages, layout C (2011–2015)
 ├── ureg_out/                      parser and combine outputs
-└── wayback_law/                   Wayback scraper outputs and cache            [cache gitignored]
+└── wayback_law/                   Wayback outputs per year, match/ results, cache/  [cache gitignored]
 ```
+**Not in the repo:** `ureg_catalogs.csv`, `school_names.csv`, `school_year_matrix.csv` and `school_year_matrix_heatmap.png` are in `~/Downloads` (never committed). `enumerate_catalogs.py` isn't on this computer; `ureg_parser.py` (in `~/Downloads`) is superseded.
+
 `.gitignore` (added 2026-11-19): `*.html`, `ureg_out/cache/`, `wayback_law/cache/`, `__pycache__/`, `*.pyc`, `.DS_Store`. Files committed before it (`.DS_Store`, saved `ureg_pages/` HTML, 2 `ureg_out/cache/` and 5 `wayback_law/cache/` pages) are still tracked until removed with `git rm --cached`.
 
 ### Environment
@@ -377,12 +380,12 @@ Checked by content hash (no duplicate pages) and by matching each roster name to
 2. ~~If 2005 is still 0, check by hand.~~ Not needed.
 3. ~~Run `inspect`; set profile selectors.~~ **Done 2026-11-19.** `inspect` found no usable classes in its top 25, so structure-based extractors were written instead (§5.2, §5.6).
 4. ~~Run `parse`.~~ **Done 2026-11-19.** Coverage is in §5.6.
-5a. **Optional: 2005 bios.** Fetch the 76 linked 2005-era home pages (`FHPbI/<id>`, about Aug 2005–Sept 2006), write an extractor for them, and fill bio/keywords for 2005. This needs network access and `USER_AGENT` set first (it still says `YOUR_EMAIL_HERE`).
+5a. **Optional: 2005 bios.** Fetch the 76 linked 2005-era home pages (`FHPbI/<id>`, about Aug 2005–Sept 2006), write an extractor for them, and fill bio/keywords for 2005. This needs network access (`USER_AGENT` now has a contact).
 5. ~~Write the matcher.~~ **Done 2026-11-19** (§5.9). The 4 review pairs were provisionally accepted (verify later).
 6. Use `fhpmediasub` (2015) as a stated-keywords source: topic → faculty.
 7. ~~Law 2025.~~ **Done 2026-11-19** (§5.10).
 8. Python vs. LLM comparison on ~30 profiles via `llm-prep`.
-9. **Law 2016–2024.** 🟡 2016–2019 and 2022 done (§5.11); the site switched to Drupal between Aug 2016 and Aug 2017. Next: 2020, 2021, 2023, 2024. Link people across years by the profile number (§5.10).
+9. **Law 2016–2024.** 🟡 2016–2019 and 2022 done (§5.11); the site switched to Drupal between Aug 2016 and Aug 2017. 2020, 2021, 2023, 2024 done (§5.12). Link people across years by the profile number (§5.10).
 
 ### 5.9 Matcher: `match_web_ureg.py`
 **General procedure.** For each school-year, pair the website roster with the Registrar roster one-to-one. Label everyone `both` / `web_only` / `ureg_only` and give a reason for every unmatched person. Report agreement at several scopes, because the two sources define "faculty" differently.
@@ -473,7 +476,6 @@ Also on the page but not saved yet: Education (degree, school, year), Affiliatio
 - **2016: still Lotus Notes.** The homepage redirects to `/html/index.htm` (20160816064953) and links to `resident.htm`, `faculty.nsf/ADBN` and `fhpmediasub`, the same as 2015. The site-wide index search failed (`ChunkedEncodingError`).
 - **2019 and 2022: Drupal 7** (`views-row-odd` markup), an older template than 2025's. Homepage links: `/faculty`, `/faculty/directory`, `/faculty/expertise` (Media Guide). The index search worked: 795 and 811 URLs.
 - **2017 and 2018 are also Drupal 7**, so **the switch falls between Aug 2016 and Aug 2017.** In 2017 the homepage redirects to **`content.law.virginia.edu`** (20170822223516), and the Quick Guide and profiles are archived only under that host: Quick Guide 20170901033925 (17 days, 90 people); profiles captured Jun–Aug 2017. In 2018 the site is back on `www` (Quick Guide 20180709110316, 37 days, 88 people). The 2017 index search failed (`RetryError`); 2018's found 377 URLs.
-- 2017 has profiles for some of the people missing from 2016 (e.g. profile `1153127`), so 2017 captures could fill 2016 gaps (§5.11, 2016 not-archived list).
 
 **Rosters chosen:**
 
@@ -515,7 +517,7 @@ Also on the 2019/2022 pages but not saved: education (degree / school / year fie
 | ORCID | 0 | 0 | 0 | 0 | 57 |
 | SSRN | 1 | 3 | 3 | 3 | 1 |
 
-**2016 profiles not archived within ±180 days (14):** Buck, Choi, Cohen, Leslie, McShane, Mitchell, Ware, Woolhandler, Duxbury, Goré, Saltzburg, Cornell, Halliday, Worrall. Possible fix: if the switch happened in late 2016 or early 2017, these pages may be archived under the new Drupal URL with the **same profile number**. A fallback could try `/faculty/profile/*/<number>`.
+**2016 profiles not archived within ±180 days (14):** Buck, Choi, Cohen, Leslie, McShane, Mitchell, Ware, Woolhandler, Duxbury, Goré, Saltzburg, Cornell, Halliday, Worrall. Checked 2026-12-03: none of the 14 pages has any capture after 2016-01-02 (the last captures are 226–533 days before the target, mostly Sep–Dec 2015). In a browser the Wayback Machine silently redirects to that 2015 capture, which is why the pages look complete. **Kept as `not_archived`; no window change and no fill from 2015 or 2017** (decision #28).
 
 **Turnover by profile number** (a sanity check; not yet a person table):
 
@@ -531,6 +533,57 @@ Also on the 2019/2022 pages but not saved: education (degree / school / year fie
 The 2016 → 2017 "left 22, new 2" is the **scope change** (2016 includes visiting and other-school faculty; 2017+ is resident only), not departures. From 2017 on, year-to-year change is a few people. Tag 2015 and 2016 rows by type, using the page sections or the matcher's reasons, before comparing counts across the switch. The 30 new people in 2019 → 2022 should be checked against the 2020 and 2021 rosters once they're fetched.
 
 **Fixes made:** (1) `parse` matched no 2018 profiles at first (every field `not_present`): the roster is `https://` but the Archive recorded the profiles as `http://…:80`. The URL comparison now ignores the scheme as well as `:80`/`:443` and letter case; other years' outputs are byte-identical. (2) Roster names read from link text are now whitespace-normalized. The old Lotus Notes pages wrap names across lines ("Douglas\n L. Leslie"), which affected the 14 unarchived 2016 rows. Earlier years' outputs are unchanged.
+
+
+### 5.12 Law 2020, 2021, 2023, 2024 (done)
+**Discover (2026-12-03), finished.**
+
+| Year | Homepage snapshot | Faculty links on homepage | Index search |
+|---|---|---|---|
+| 2020 | 20200807001813 | `/faculty`, `/faculty/directory`, `/faculty/expertise` ("Faculty Media Guide") | 383 URLs |
+| 2021 | 20210819063251 | `/faculty`, `/faculty/directory`, `/faculty/expertise` | skipped (ChunkedEncodingError) |
+| 2023 | 20230824143627 | `/faculty`, `/faculty/directory`, "Faculty Scholarship"; no Media Guide link | 194 URLs |
+| 2024 | 20240814230042 | `/faculty`, `/faculty/directory`, `/scholarship` | 725 URLs |
+
+**Roster check** (closest capture within ±120 days of 15 Aug):
+
+| Year | Quick Guide (Drupal 7) | Resident filter `?faculty_type=521` (current template) | Used |
+|---|---|---|---|
+| 2020 | 20200928215159 (44 days), 90 people | none | Quick Guide, `law_drupal7_2019` |
+| 2021 | 20210728032252 (18 days), 99 people | none | Quick Guide, `law_drupal7_2019` |
+| 2023 | 20230606053523 (70 days), 104 people | 20230926023607 (42 days), 105 people | Resident filter, `law_drupal_auto` |
+| 2024 | none | 20240817114457 (2 days), 107 people; has the `/wang` link | Resident filter, `law_drupal_2025` |
+
+The template switch was between Jun and Sep 2023. For 2023 the Resident filter is used: it's closer and has the same definition as 2024–2025 (decision #27). 2023 profile captures may be on either template, so the new extractor `law_drupal_auto` picks by markup (`h1.page-title` = current, `h1.title` = Drupal 7). 2023 and 2024 copy every 2025 roster setting (URL, window, `profile_regex` with `/wang`, card selectors).
+
+**Fetch + parse (2026-12-03).** All 12 years parsed together. Earlier years are unchanged (78, 121, 110, 90, 88, 87, 103, 104 rows); `people.csv` is still 196 people, because everyone in the four new years also appears in another year.
+
+| | 2020 | 2021 | 2023 | 2024 |
+|---|---|---|---|---|
+| Rows | 90 | 99 | 106 (incl. 1 manual addition) | 108 |
+| Profiles not archived | 0 | 0 | 2 (McShane, Moran) | 1 (Szeptycki) |
+| Bio | 90 | 99 | 102 | 106 |
+| Keywords | 89 | 98 | 103 | 106 |
+| Office | 87 | 96 | 102 | 105 |
+| ORCID | 0 | 0 | 65 | 65 |
+
+- **2023 template mix:** 67 profiles on the current template, 36 on Drupal 7 (33 captured before July 2023), 2 not archived. Coverage is the same on both, so `law_drupal_auto` works. (Detection must use the `h1` element: the string "page-title" also appears in Drupal 7 pages.)
+- **2019 → 2022 jump explained:** it's two hiring years, not a scope change. 2019→2020: 10 left (e.g. Ferzan, Peterson, Spencer, Brady, Matthew), 13 joined (e.g. Eichensehr, Re, Hwang, Stevenson, Solum, Cahn). 2020→2021: 1 left (Cannon), 10 joined (e.g. Citron, Gulati, Krawiec, Law, Ross, Milligan).
+- **Turnover by profile number** (kept / left / joined): 17→18 86/4/2; 18→19 82/6/5; 19→20 77/10/13; 20→21 89/1/10; 21→22 94/5/9; 22→23 100/3/5; 23→24 104/1/4; 24→25 104/4/0.
+- **The profile number isn't always stable:** Nelson Camilo Sánchez León is `ncs9m/221305` in 2019 and `ncs9m/2640878` from 2020, so he shows as both leaving and joining. On the Drupal sites (2017+) the computing ID in the URL (`ncs9m`) is a better person key; use number or computing ID when linking years.
+- Josh Bowers has no bio in 2023–2025 (`not_present`, as in 2025).
+
+**Person key (2026-12-03).** `people.csv` now links rows when they share any of: normalized name, computing ID, profile number or ORCID (decision #29). New columns: `computing_id`, `profile_number`, `review_note`. 196 → **192 people**; the faculty CSVs are unchanged.
+- 4 merges of name variants: Gulati (G. Mitu / Mitu), Monahan (John / John T.), Harmon (Rachel / Rachel A.), Goluboff (Risa / Risa L.).
+- Coverage: 131 people have a computing ID (everyone from 2017 on), 169 a profile number, 22 only a name (2005-only people, whose Notes links carry no ID).
+- 7 flagged in `review_note`, all checked and the same person: the 4 above; Sánchez León (profile number changed); Oliar (`do2n` / `doliar`) and Ryan (`jer6p` / `jryan`), whose URL slug changed while the profile number stayed the same.
+- Magill's Drupal URL ends in the computing ID instead of a number (`/profile/mem2a/mem2a`); handled.
+
+**Review of `people.csv` (2026-12-03).** No false splits among the 22 name-only (2005) people; shared surnames (Ryan, Mahoney, Cushman, Robinson, Smith) are correctly separate people. Five people with gaps in their years were checked by hand and confirmed: Ryan (2005, 2019–25), Magill (2005, 2019–21), Moran (2005, 2023–25), Szeptycki and McShane.
+- **Szeptycki, 2023:** on every Quick Guide capture through 20230606 and on the Aug 2024 Resident filter, but on no Resident filter capture from Sep 2023 to Mar 2024 (probably filed under another faculty type for a while). Confirmed he didn't leave, so he is added to 2023 with the new `roster_additions` setting (decision #30). His 2023 row comes from his profile captured 20230619 (57 days); `method` says "manual addition".
+- **McShane, 2022:** on the Quick Guide Jan–Jun 2022, missing Sep 2022–Jun 2023 (4 captures), back on the Resident filter Sep 2023. Whether she was on the faculty in 2022 is **unknown**; left as a gap (no 2022 row).
+
+**Next:** review the rest of `people.csv` by hand (same-name different-people cases would merge silently, though none were seen); then the other candidates in §1 (2005 bios, `fhpmediasub` keywords, Python vs. LLM).
 
 ---
 
@@ -563,7 +616,11 @@ The 2016 → 2017 "left 22, new 2" is the **scope change** (2016 includes visiti
 | 23 | Fuzzy and different-first-name matches are never accepted automatically; a person decides, and the decision is saved | Avoids silent false matches; decisions are auditable and survive reruns |
 | 24 | Main agreement figure = ureg **regular** faculty found on the website; other scopes reported alongside | `core_suggested` includes adjuncts, which the Law website doesn't list |
 | 25 | Law 2025 roster = the site's **Resident Faculty** filter only (visiting / other disciplines / other scholars excluded) | Closest in scope to ureg regular faculty; the site labels faculty type itself. Other types can be added as separate rosters later |
-| 26 | Law 2019 and 2022 roster = the **Quick Guide to Resident Faculty** | The Resident filter page isn't archived in those years; the full directory adds about 19 emeritus faculty with no type label. Keeps scope consistent with 2025 |
+| 26 | Law 2017–2022 roster (2020, 2021 included) = the **Quick Guide to Resident Faculty** | The Resident filter page isn't archived in those years; the full directory adds about 19 emeritus faculty with no type label. Keeps scope consistent with 2025 |
+| 27 | Law 2023 roster = the **Resident filter** (`?faculty_type=521`), not the Quick Guide | Both are archived in 2023 on different templates; the filter page is closer (42 vs 70 days) and matches the 2024–2025 definition. Profiles may be on either template, so `law_drupal_auto` detects it |
+| 28 | Keep the time windows as set (profiles ±180 days); don't widen them or fill gaps from other years | A row's data must come from near its year. The 14 2016 gaps stay `not_archived`; the browser shows 2015 captures for them |
+| 29 | Person key = any shared normalized name, computing ID, profile number or ORCID | One person can change name form, URL slug or profile number between years (Sánchez León, Oliar, Ryan); any one shared ID links them. Cases with more than one computing ID or name are flagged in `review_note` |
+| 30 | `roster_additions`: add a person missing from an archived roster only when confirmed by hand, and only from a profile capture inside the normal window | Rosters can drop people for site reasons (Szeptycki 2023). The row records the roster page that does list them and says "manual addition" in `method`. Unconfirmed gaps (McShane 2022) stay gaps |
 
 ---
 
@@ -580,22 +637,25 @@ Every empty cell carries a status or missingness code.
 
 | File | Purpose | Status |
 |---|---|---|
-| `ureg_catalogs.csv` | catoid → type, year, listing, layout | Complete |
-| `school_names.csv` | Name-in-Record → canonical school | Complete for snapshot years |
-| `school_year_matrix.csv`, `_heatmap.png` | Coverage matrix and figure | Complete; Medicine 2005–2015 should become "partial" |
-| `enumerate_catalogs.py` | Catalog enumeration | Not needed (console method used) |
-| `ureg_parser.py`, `manifest_layout_a.csv` | Early versions | Superseded |
-| `ureg_layout_a_parser.py` | ureg parser, all layouts | Done; run on 186 pages |
+| `ureg_catalogs.csv` | catoid → type, year, listing, layout | Complete; **in `~/Downloads`, not in the repo** |
+| `school_names.csv` | Name-in-Record → canonical school | Complete for snapshot years; **in `~/Downloads`** |
+| `school_year_matrix.csv`, `_heatmap.png` | Coverage matrix and figure | Complete; Medicine 2005–2015 should become "partial"; **in `~/Downloads`** |
+| `enumerate_catalogs.py` | Catalog enumeration | Not needed (console method used); not on this computer |
+| `ureg_parser.py`, `manifest_layout_a.csv` | Early versions | Superseded (`ureg_parser.py` only in `~/Downloads`) |
+| `README.md` | File-by-file guide to the repo | Added 2026-11-28 |
+| `ureg_layout_a_parser.py` | ureg parser, all layouts | Done; run on 188 pages |
 | `combine_ureg_rosters.py` | Combine rosters + counts | Done |
 | `ureg_out/layout_[a,b,c]_*.csv` | Parser outputs | Complete pending by-hand fixes |
 | `ureg_out/ureg_roster_2005_2015.csv` | Combined roster | Complete pending by-hand fixes |
 | `ureg_out/ureg_counts_by_school_year.csv` | Counts | Complete |
-| `wayback_law_scraper.py` | Wayback scraper | In progress (§5.6) |
-| `wayback_law/discover_*.csv`, `homepage_links_*.csv`, `homepage_captures_*.csv` | discover outputs | 2005, 2015 done |
-| `wayback_law/manifest_*.json`, `cache/` | fetch outputs | 2005 and 2015 complete: rosters + all profiles (206 cached pages) |
-| `wayback_law/faculty_2005.csv`, `faculty_2015.csv`, `faculty_2025.csv`, `people.csv`, `changelog.csv` | parse outputs | 78 + 121 + 104 person-years; 188 people (unreviewed) |
-| `wayback_law/discover_2025.csv`, `homepage_links_2025.csv`, `manifest_2025.json` | 2025 discover/fetch outputs | discover_2025 from a `/faculty` prefix search (§5.10) |
-| `wayback_law/faculty_{2016,2019,2022}.csv`, `manifest_{2016,2019,2022}.json`, `discover_{2019,2022}.csv`, `homepage_links_{2016,2019,2022}.csv`, `homepage_captures_2016.csv` | 2016–2022 outputs | 110 + 87 + 103 person-years (§5.11) |
+| `wayback_law_scraper.py` | Wayback scraper; per-year `CONFIG` for 2005, 2015–2025 (incl. `roster_additions`); extractors `law_notes_directory_card`, `law_fhp_2015`, `law_drupal7_2019`, `law_drupal_2025`, `law_drupal_auto`; cross-year person key in `write_people` | Law website years done (§5.6, §5.10–5.12) |
+| `wayback_law/faculty_<year>.csv` | Person-year rows | 2005 (78), 2015 (121), 2016 (110), 2017 (90), 2018 (88), 2019 (87), 2020 (90), 2021 (99), 2022 (103), 2023 (106, incl. 1 manual addition), 2024 (108), 2025 (104) = **1,184** |
+| `wayback_law/people.csv`, `changelog.csv` | Person table (linked by name, computing ID, profile number or ORCID; `review_note` flags), roster per year | 192 people; 7 flagged, all checked (§5.12). Rebuilt from the years passed to `parse`, so always parse all 12 years |
+| `wayback_law/manifest_<year>.json` | Provenance for every fetched page | 2005, 2015–2025 (2023 includes Szeptycki's profile from `roster_additions`) |
+| `wayback_law/discover_<year>.csv` | Index-search candidates | 2005, 2015, 2018–2020, 2022–2025 (2016, 2017 and 2021 searches failed; homepage links used instead) |
+| `wayback_law/homepage_links_<year>.csv` | Faculty links on the archived homepage | 2005, 2015–2025 |
+| `wayback_law/homepage_captures_<year>.csv` | Homepage captures, written when the homepage was a redirect | 2005, 2015, 2016, 2017 |
+| `wayback_law/cache/` | Raw archived pages | 1,203 pages, 113 MB (gitignored) |
 | `match_web_ureg.py` | Website ↔ ureg matcher (§5.9) | Done; 4 review pairs provisionally accepted |
 | `wayback_law/match/match_*.csv`, `match_summary.csv`, `match_decisions.csv` | matcher outputs; decisions file is hand-edited | Law 2005/06 and 2015 |
 | `.gitignore` | Ignores HTML, caches, `__pycache__`, `.DS_Store` | Added 2026-11-19 |

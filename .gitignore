@@ -9,3 +9,6 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# Upload bundle for the chat-based LLM comparison (rebuilt by `python llm_compare.py export`)
+wayback_law/llm_compare/llm_inputs.zip

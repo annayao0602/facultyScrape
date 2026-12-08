@@ -1,0 +1,33 @@
+{
+  "id": "s24",
+  "model": "claude-opus-5-5 (claude.ai chat)",
+  "effort": "chat",
+  "source": "chat (manual)",
+  "extracted": {
+    "name": "Edmund W. Kitch",
+    "rank": [
+      "Mary and Daniel Loughran Professor of Law"
+    ],
+    "bio": "Edmund Kitch joined the faculty in 1982. His scholarly and teaching interests include agency, corporations, securities, antitrust, industrial and intellectual property, economic regulation and legal and economic history.\n\nIn law school Kitch was comment editor for the University of Chicago Law Review and a member of the Order of the Coif. After spending one year as an assistant professor at Indiana University, he taught at the University of Chicago from 1965 until 1982. During that time he served as reporter of the Illinois Supreme Court Committee on Pattern Jury Instructions, special assistant to the solicitor general of the United States, and executive director of the Civil Aeronautics Board Committee on Procedural Reform. He also has been a visiting professor of law at Stanford, Michigan, New York University, Brooklyn Law School and Georgetown University. In 1996 he was the Jack N. Pritzker Distinguished Visiting Professor at Northwestern University School of Law.\n\nAfter he came to Virginia, he became a member of the Committee on Public-Private Sector Interactions in Vaccine Innovation of the Institute of Medicine, National Academy of Sciences (1983-85). He also was a member of UVA's Center for Advanced Studies from 1982-85. He is a member of the American Bar Association and the American Law Institute.",
+    "research_interests": null,
+    "keywords": [
+      "Business planning",
+      "agency",
+      "corporations",
+      "antitrust",
+      "industrial and intellectual property",
+      "economic regulation",
+      "legal and economic history",
+      "securities",
+      "securities regulation",
+      "securities fraud"
+    ],
+    "dept_address": "580 Massie Road, Charlottesville, VA 22903-1738",
+    "office_number": "WB175E",
+    "orcid": null,
+    "google_scholar": null,
+    "ssrn": null
+  },
+  "usage": null,
+  "cost_usd": null
+}

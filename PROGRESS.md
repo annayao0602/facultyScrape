@@ -26,7 +26,7 @@ A dataset of all UVA faculty by school/department by year (2000–present), plus
 ### Immediate next step
 **Law website data so far:** 2005 and 2015–2025 are fetched and parsed (12 years, 1,184 person-years). 2005 and 2015 are matched to the ureg: 91% (2006) and 98% (2015) of ureg regular faculty are found on the website (§5.9). The site moved from Lotus Notes to Drupal 7 between Aug 2016 and Aug 2017, and to the current Drupal template between Jun and Sep 2023 (§5.10–5.12).
 
-**Now:** Law website years 2005 and 2015–2025 are fetched and parsed, and `people.csv` links people across years by name, computing ID, profile number or ORCID (192 people; §5.12). Next: review `people.csv` by hand.
+**Now:** step 8 is done for Law (§5.13): the LLM matched or beat the Python extractors on every field; the Python bugs it found are fixed, and there is a new `education` column. Next: choose the second school, and decide whether to start it with LLM extraction (§5.13, last paragraph).
 
 Always **parse all years in one command** (`people.csv` and `changelog.csv` are rebuilt from the years passed). Other candidates afterwards: step 5a (2005 bios), step 6 (`fhpmediasub` keywords), step 8 (Python vs. LLM).
 
@@ -384,7 +384,7 @@ Checked by content hash (no duplicate pages) and by matching each roster name to
 5. ~~Write the matcher.~~ **Done 2026-11-19** (§5.9). The 4 review pairs were provisionally accepted (verify later).
 6. Use `fhpmediasub` (2015) as a stated-keywords source: topic → faculty.
 7. ~~Law 2025.~~ **Done 2026-11-19** (§5.10).
-8. Python vs. LLM comparison on ~30 profiles via `llm-prep`.
+8. ✅ **Python vs. LLM comparison** (§5.13). Done for Law 2026-12-08: the LLM was right on 300/300 field values; Python on 277/300 before fixes, 300/300 after. Repeat with the second school.
 9. **Law 2016–2024.** 🟡 2016–2019 and 2022 done (§5.11); the site switched to Drupal between Aug 2016 and Aug 2017. 2020, 2021, 2023, 2024 done (§5.12). Link people across years by the profile number (§5.10).
 
 ### 5.9 Matcher: `match_web_ureg.py`
@@ -466,7 +466,7 @@ Also on the page but not saved yet: Education (degree, school, year), Affiliatio
 
 **Known issues (2025):**
 - ~~Xiao Wang's profile not fetched~~ **Fixed 2026-12-01.** His roster card links to `/wang`, so `profile_regex` now lists that URL explicitly: `(/faculty/profile/[a-z0-9]+/\d+|law\.virginia\.edu/wang)$`. The same page layout means the 2025 extractor works unchanged. **For other years:** check the roster for links that match neither pattern (short URLs can be added or removed year to year). Wang's URL has no profile number, so he can't be linked across years by number; use his name or computing ID.
-- Bios have a stray space before punctuation where the source had a link ("…Litigation Clinic ."), because text pieces are joined with spaces. Cosmetic; fix in `_norm` if it matters for text analysis.
+- ~~Bios have a stray space before punctuation where the source had a link ("…Litigation Clinic .").~~ **Fixed 2026-12-08** in `_norm()` (§5.13).
 - The 2025 ↔ 2015 comparison uses the profile number only. A proper person table (`people.csv` is still name-keyed) should take the number as its key where available.
 
 ### 5.11 Law 2016, 2019, 2022: finding the Lotus Notes → Drupal switch
@@ -585,6 +585,48 @@ The template switch was between Jun and Sep 2023. For 2023 the Resident filter i
 
 **Next:** review the rest of `people.csv` by hand (same-name different-people cases would merge silently, though none were seen); then the other candidates in §1 (2005 bios, `fhpmediasub` keywords, Python vs. LLM).
 
+### 5.13 Python vs. LLM comparison (step 8, done for Law)
+**Question:** can one general LLM extraction step replace the per-template Python extractors when the other schools are added? The answer decides how much custom code each new school needs.
+
+**Design (`llm_compare.py`):**
+- **Sample:** 30 Law profiles with an archived page, fixed seed, distinct people, spread across years. By template: 2005 Notes directory cards 4, 2015–16 faculty home pages 7, Drupal 7 (2017–2023) 10, current template (2023–2025) 9. Forced edge cases: Bowers (no bio), Wang (`/wang` page), one 2023 profile on Drupal 7. List in `wayback_law/llm_compare/sample.csv`.
+- **LLM input:** the same cached page, cleaned by `clean_page()` (now shared with `llm-prep`), with the footer kept, since the Drupal extractors read the address from it.
+- **LLM call:** `claude-opus-5-5`, effort `low`, structured output with a fixed JSON schema (same 10 fields as the CSVs; titles, interests and keywords as lists); bios copied verbatim; `null` for anything not shown. Each answer is saved to `out/<id>.json` and never re-billed. Estimate: about 222k input + 45k output tokens = **about $1.80**.
+- **Scoring:** field by field against `faculty_<year>.csv`. Text is compared after normalizing whitespace, quotes and the stray spaces before punctuation; bios agree at similarity ≥ 0.98; list fields as sets; ORCID/Scholar/SSRN by the ID, not the URL form.
+- **Gold standard:** where Python and the LLM agree, both count as correct (spot-check a few). Where they disagree, decide by hand in `adjudicate.csv` (`python` / `llm` / `both` / `neither`); decisions are kept when `score` is rerun. `summary.csv` reports accuracy per field, overall and per template.
+
+**Steps (chosen 2026-12-08: the LLM side is done in the Claude desktop chat, not the API):**
+1. `python llm_compare.py export` → `wayback_law/llm_compare/llm_inputs.zip` (0.7 MB): `INSTRUCTIONS.md` (the same system prompt and JSON schema as the API run), `pages/s01–s30.txt` (the exact cleaned input), `raw/` (the 30 original pages), `scripts/`, `sample.csv`. The instructions tell the chat to extract by reading, **not by writing parsing code**, and not to look at the Python extractors or CSVs first.
+2. Upload the zip to the chat; it returns `answers.jsonl` (one `{"id", "extracted"}` line per page).
+3. `python llm_compare.py import answers.jsonl --model "<model shown in the chat>"` → `out/<id>.json` (each answer checked against the schema; bad lines are rejected with the reason; saved answers are kept unless `--overwrite`).
+4. `python llm_compare.py score`; fill in `adjudicate.csv`; run `score` again.
+
+The API route (`run`) is still in the script, if needed later. Differences from the API route to note in the write-up: no enforced JSON schema (checked on import instead), effort and model settings are whatever the chat uses, and the chat may have tools available.
+
+The plan in §4 asks for profiles from two schools; this run is Law only. Repeat with the second school's pages when it is scraped.
+
+**Result, round 1 (original Python; 2026-12-08).** LLM: Claude Opus 5.5 in the claude.ai desktop chat. Of 300 field values (30 profiles × 10 fields), 277 agreed and 23 disagreed; all 23 adjudicated by hand.
+
+| Field | Python correct | LLM correct | What the disagreements were |
+|---|---|---|---|
+| bio | 21/30 | 30/30 | 8 Drupal 7 bios: Python appended the education list (otherwise word-for-word identical). 1 Python bug: Bowers (bio in `<div>`s followed by an empty `<p>`) |
+| dept_address | 23/30 | 30/30 | 2015–16: address in the footer; the extractor didn't read it |
+| keywords | 29/30 | 30/30 | 6 × 2015–16 stored as one comma sentence (same content, counted correct for both). 1 Python bug: Bamzai ("C omputer crime", first letter in its own `<span>`) |
+| other 7 fields | 30/30 | 30/30 | none |
+
+**The LLM made no errors on the 30 pages**, on all four templates, and copied every bio verbatim. Every disagreement was a Python bug, a field Python didn't read, or a format difference. Files: `llm_compare/round1_original_python/`.
+
+**Fixes made from round 1** (all 12 years re-parsed; row counts unchanged; every changed value reviewed against a backup):
+- **New `education` column** (decision #31): degrees as `"J.D., University of Chicago Law School, 1989 | A.B., Harvard University, 1985"`. 2015–16: the italic lines before the bio; Drupal 7: the education items inside `#biography` (removed from the bio); current template: `.paragraph--type--education-information`. Filled for every archived profile from 2015 on except 2 pages that list none (Oestmann, Wittreck 2015); 2005 cards have none (`not_present`).
+- **Bios:** education removed from 568 Drupal 7 bios. 19 bios that were missing or only the education list now have the real bio (Bowers 2019–25, Magill 2019, and others). 2015–16 bios are rebuilt from the page's inline pieces, which fixes words split across tags ("Quinni piac" → "Quinnipiac", "M ü nster" → "Münster") and lines that began with punctuation. One case follows the source exactly: Kordana 2015 "theYale" (the HTML has no space).
+- **`_norm()`** removes the stray spaces left when joining inline tags: after "(" and before ) , . ; : ! ? (about 300 bios).
+- **Keywords:** 2015–16 split into lists (commas inside parentheses kept; a final "and"/"or" dropped); keywords whose first letter is in its own `<span>` are joined without a space (Bamzai 2017–23).
+- **dept_address** for 2015–16 from the footer (now 121/121 and 96/96 with an archived profile).
+
+**Result, round 2 (fixed Python).** All 300 field values agree. Files: `llm_compare/round2_fixed_python/`.
+
+**What it means for the next schools:** an LLM step matched or beat hand-written extractors on every field and every template, with no per-template code. A reasonable workflow for a new school is LLM extraction first, with Python extractors only where volume or cost calls for them, and this comparison (`sample` → `export`/`run` → `score`) used to check either one. Caveats: agreements are assumed correct (a shared error wouldn't show); Law only (§4 asks for two schools); chat, not API, so no enforced schema and unknown effort; it isn't known whether the chat read the pages or wrote code; `education` was not part of the comparison.
+
 ---
 
 ## 6. Decisions log
@@ -621,6 +663,7 @@ The template switch was between Jun and Sep 2023. For 2023 the Resident filter i
 | 28 | Keep the time windows as set (profiles ±180 days); don't widen them or fill gaps from other years | A row's data must come from near its year. The 14 2016 gaps stay `not_archived`; the browser shows 2015 captures for them |
 | 29 | Person key = any shared normalized name, computing ID, profile number or ORCID | One person can change name form, URL slug or profile number between years (Sánchez León, Oliar, Ryan); any one shared ID links them. Cases with more than one computing ID or name are flagged in `review_note` |
 | 30 | `roster_additions`: add a person missing from an archived roster only when confirmed by hand, and only from a profile capture inside the normal window | Rosters can drop people for site reasons (Szeptycki 2023). The row records the roster page that does list them and says "manual addition" in `method`. Unconfirmed gaps (McShane 2022) stay gaps |
+| 31 | Education (degrees) is its own column, not part of `bio` | The Drupal 7 bio container includes the degree list; the other templates keep it separate. Degrees are useful data on their own, and a bio should be only the narrative text (step 8, §5.13) |
 
 ---
 
@@ -657,6 +700,7 @@ Every empty cell carries a status or missingness code.
 | `wayback_law/homepage_captures_<year>.csv` | Homepage captures, written when the homepage was a redirect | 2005, 2015, 2016, 2017 |
 | `wayback_law/cache/` | Raw archived pages | 1,203 pages, 113 MB (gitignored) |
 | `match_web_ureg.py` | Website ↔ ureg matcher (§5.9) | Done; 4 review pairs provisionally accepted |
+| `llm_compare.py`, `wayback_law/llm_compare/` | Python vs. LLM comparison (§5.13); `round1_original_python/`, `round2_fixed_python/` hold the two scorings: `sample` / `run` or `export` + `import` / `score`; `sample.csv`, `llm_inputs.zip` (upload bundle, gitignored), `out/*.json` (paid answers, keep), `compare.csv`, `adjudicate.csv` (hand decisions, keep), `summary.csv` | Done for Law (chat run, 2026-12-08) |
 | `wayback_law/match/match_*.csv`, `match_summary.csv`, `match_decisions.csv` | matcher outputs; decisions file is hand-edited | Law 2005/06 and 2015 |
 | `.gitignore` | Ignores HTML, caches, `__pycache__`, `.DS_Store` | Added 2026-11-19 |
 

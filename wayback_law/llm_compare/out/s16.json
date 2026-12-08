@@ -1,0 +1,25 @@
+{
+  "id": "s16",
+  "model": "claude-opus-5-5 (claude.ai chat)",
+  "effort": "chat",
+  "source": "chat (manual)",
+  "extracted": {
+    "name": "Rich Hynes",
+    "rank": [
+      "John Allan Love Professor of Law",
+      "Nicholas E. Chimicles Research Professor of Business Law and Regulation"
+    ],
+    "bio": "An expert in consumer finance and law and economics, Rich Hynes teaches Bankruptcy, Contracts, Corporate Finance, and Secured Transactions at Virginia.\n\nHynes received his B.S. from the School of Foreign Service at Georgetown University, where he was elected to Phi Beta Kappa. He received his Ph.D. in economics from the University of Pennsylvania and a law degree from the University of Chicago. He was elected to the Order of the Coif. After graduating from law school, he practiced law with Skadden Arps, Slate, Meagher & Flom LLP in Los Angeles. He joined the faculty at the William and Mary School of Law in 2000, and he joined the Virginia faculty in 2007 after visiting during the 2006-07 academic year.\n\nScholarship Profile: The Insolvent Consumer and the Legal System (Virginia Journal 2010)",
+    "research_interests": null,
+    "keywords": [
+      "Bankruptcy"
+    ],
+    "dept_address": "580 Massie Road\nCharlottesville, VA 22903",
+    "office_number": "WB383",
+    "orcid": "http://orcid.org/0000-0002-5134-4415",
+    "google_scholar": null,
+    "ssrn": null
+  },
+  "usage": null,
+  "cost_usd": null
+}

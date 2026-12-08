@@ -1,0 +1,34 @@
+{
+  "id": "s12",
+  "model": "claude-opus-5-5 (claude.ai chat)",
+  "effort": "chat",
+  "source": "chat (manual)",
+  "extracted": {
+    "name": "John T. Monahan",
+    "rank": [
+      "John S. Shannon Distinguished Professor of Law",
+      "Professor of Psychology",
+      "Professor of Psychiatry and Neurobehavioral Sciences"
+    ],
+    "bio": "John Monahan, a psychologist, teaches and writes about how courts use behavioral science evidence, violence risk assessment, criminology and mental health law. He is a member of the National Academy of Medicine and of the American Academy of Arts and Sciences, and serves on the National Research Council. Monahan was the founding president of the American Psychological Association's Division of Psychology and Law, and has been a fellow of the John Simon Guggenheim Foundation and the Center for Advanced Study in the Behavioral Sciences. He also has been a visiting fellow at several law schools— including Harvard, Stanford, New York University, and the University of California, Berkeley—as well as at the American Academy in Rome, and at All Souls College, Oxford. He twice directed research networks for the John D. and Catherine T. MacArthur Foundation. In 1997, he received an honorary law degree from the City University of New York.\n\nMonahan is the author or editor of 17 books and more than 250 articles and chapters. One of his books, Social Science in Law, co-authored with Laurens Walker, is now in its eighth edition and has been translated into Chinese. Two of his other books won the Manfred Guttmacher Award of the American Psychiatric Association for outstanding research in law and psychiatry. Monahan’s work has been cited frequently by courts, including the California Supreme Court in the landmark case of Tarasoff v. Regents, and the United States Supreme Court in Barefoot v. Estelle, in which he was referred to as \"the leading thinker on the issue\" of violence risk assessment.\n\nScholarship Profile: Mental Health Law's \"Leading Thinker\" (Virginia Journal 1999)",
+    "research_interests": null,
+    "keywords": [
+      "Social science in law",
+      "Forensic psychiatry",
+      "Mental health",
+      "Mental disorders",
+      "Violence",
+      "Competence",
+      "Mental hospitals",
+      "Criminology",
+      "Law and psychiatry"
+    ],
+    "dept_address": "580 Massie Road\nCharlottesville, VA 22903",
+    "office_number": "WB177D",
+    "orcid": null,
+    "google_scholar": null,
+    "ssrn": null
+  },
+  "usage": null,
+  "cost_usd": null
+}

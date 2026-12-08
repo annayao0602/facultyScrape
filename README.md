@@ -25,6 +25,7 @@ Requirements: Python 3, `requests`, `beautifulsoup4`, `lxml`. The matcher uses o
 | `combine_ureg_rosters.py` | Merges the three layout rosters into one 2005–2015 table and adds the `core_suggested` flag |
 | `wayback_law_scraper.py` | Wayback Machine pipeline for Law (`discover`, `fetch`, `inspect`, `parse`, `llm-prep`). Per-year settings, including roster URL and profile extractor, are in `CONFIG`. Set your contact in `USER_AGENT` before fetching |
 | `match_web_ureg.py` | Matches website rosters to Registrar rosters (Law: web 2005 → ureg 2006, web 2015 → ureg 2015). Labels everyone `both` / `web_only` / `ureg_only` with a reason |
+| `llm_compare.py` | Step 8: Python extractors vs. Claude on 30 sampled Law profiles (`sample`; then either `run` — paid API calls, needs `pip install anthropic` and `ant auth login` or `ANTHROPIC_API_KEY` — or `export` / `import` to do it in a Claude chat; `score`) |
 
 ## Data folders
 
@@ -46,7 +47,7 @@ Four of them have no faculty section and produce no rows: `ureg_c9_e530`, `ureg_
 ### `wayback_law/`: Law website data
 | File | Contents |
 |---|---|
-| `faculty_<year>.csv` (2005, 2015–2025) | **Main website output:** one row per person per year (name, rank, bio, keywords, office, identifiers, snapshot provenance, missingness codes) |
+| `faculty_<year>.csv` (2005, 2015–2025) | **Main website output:** one row per person per year (name, rank, bio, keywords, education, office, identifiers, snapshot provenance, missingness codes) |
 | `people.csv` | Draft person table: rows linked by name, computing ID, profile number or ORCID; `review_note` flags cases to check |
 | `changelog.csv` | Roster URL, snapshot date and coverage per year |
 | `manifest_{year}.json` | Every page fetched: URL, snapshot timestamp, days from the target date, cache file, status |
@@ -54,6 +55,7 @@ Four of them have no faculty section and produce no rows: `ureg_c9_e530`, `ureg_
 | `cache/` | Raw archived pages, used by `parse`. They can be downloaded again, but slowly |
 | `match/match_{2005,2015}.csv`, `match/match_summary.csv` | Matcher results and agreement rates; recreated on every run |
 | `match/match_decisions.csv` | **Hand decisions on doubtful name pairs.** The only file in `match/` that can't be recreated |
+| `llm_compare/` | Step 8 files: `sample.csv`, `llm_inputs.zip` (chat upload bundle; gitignored), `out/*.json` (paid LLM answers; keep), `compare.csv`, `adjudicate.csv` (hand decisions; keep), `summary.csv`; `round1_original_python/` and `round2_fixed_python/` (the two scorings; keep) |
 
 ## Rebuilding outputs
 

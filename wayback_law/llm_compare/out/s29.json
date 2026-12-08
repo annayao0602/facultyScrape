@@ -1,0 +1,22 @@
+{
+  "id": "s29",
+  "model": "claude-opus-5-5 (claude.ai chat)",
+  "effort": "chat",
+  "source": "chat (manual)",
+  "extracted": {
+    "name": "Toby J. Heytens",
+    "rank": [
+      "Associate Professor of Law"
+    ],
+    "bio": null,
+    "research_interests": null,
+    "keywords": null,
+    "dept_address": null,
+    "office_number": "WB325",
+    "orcid": null,
+    "google_scholar": null,
+    "ssrn": null
+  },
+  "usage": null,
+  "cost_usd": null
+}

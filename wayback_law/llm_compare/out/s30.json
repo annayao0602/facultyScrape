@@ -1,0 +1,23 @@
+{
+  "id": "s30",
+  "model": "claude-opus-5-5 (claude.ai chat)",
+  "effort": "chat",
+  "source": "chat (manual)",
+  "extracted": {
+    "name": "W. Laurens Walker",
+    "rank": [
+      "T. Munford Boyd Professor of Law",
+      "Caddell & Chapman Research Professor"
+    ],
+    "bio": null,
+    "research_interests": null,
+    "keywords": null,
+    "dept_address": null,
+    "office_number": "WB175B",
+    "orcid": null,
+    "google_scholar": null,
+    "ssrn": null
+  },
+  "usage": null,
+  "cost_usd": null
+}

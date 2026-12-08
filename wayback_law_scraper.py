@@ -155,7 +155,7 @@ CONFIG[2023]["roster_additions"] = [
 CONFIG[2005]["extractor"] = "law_notes_directory_card"   # 2005-06 directory cards: name, title, Office:
 CONFIG[2015]["extractor"] = "law_fhp_2015"               # 2015 faculty home pages: sidebar + body
 
-FIELDS = ["year", "name", "rank", "website_link", "bio", "research_interests", "keywords",
+FIELDS = ["year", "name", "rank", "website_link", "bio", "research_interests", "keywords", "education",
           "dept_address", "office_number", "orcid", "google_scholar", "ssrn",
           "roster_source_url", "roster_snapshot_ts", "profile_snapshot_ts",
           "profile_days_from_target", "method"]
@@ -529,7 +529,27 @@ def roster_entries(cfg, page):
 
 
 def _norm(s):
-    return re.sub(r"\s+", " ", s or "").strip()
+    """Collapse whitespace. Also drop the stray spaces that get_text(" ") leaves around inline tags:
+    after "(" and before ")" or , . ; : ! ? (e.g. "( Virginia Journal", "externships ."; step 8, §5.13)."""
+    s = re.sub(r"\s+", " ", s or "").strip()
+    s = re.sub(r"\(\s+", "(", s)
+    return re.sub(r"\s+([),.;:!?])", r"\1", s)
+
+
+def _inline(el):
+    """Text of an element whose pieces are inline tags with no space between them in the HTML
+    (keywords like <span>C</span><span>omputer crime</span>). Breaks inside the element still count."""
+    return _norm(el.get_text(""))
+
+
+def _paras(el):
+    """Paragraph text of a bio container; falls back to the whole text when the <p>/<li> found are empty
+    (Bowers 2023-25: the bio is in <div>s followed by an empty <p>)."""
+    paras = [p for p in (_norm(x.get_text(" ")) for x in el.find_all(["p", "li"])) if p]
+    return "\n".join(paras) if paras else _norm(el.get_text(" "))
+
+
+ADDRESS_RE = re.compile(r"(\d+ [A-Z][\w ]+?(?:Road|Rd|Street|St|Avenue|Ave)\.?,? Charlottesville, VA \d{5}(?:-\d{4})?)")
 
 
 def title_lines(el):
@@ -590,16 +610,37 @@ def law_fhp_2015(soup):
             sec[cur].append(_norm(el.get_text(" ")))
     contact = sec.get("CONTACT", [])
     office = contact[contact.index("Room") + 1] if "Room" in contact[:-1] else ""
-    bio = ""
+    bio, education = "", []
     if body:
         lines = body.find_all("div", class_="line")
         if len(lines) >= 2:
-            bio = "\n".join(p for p in (_norm(s.get_text(" ") if hasattr(s, "get_text") else str(s))
-                                        for s in lines[-1].next_siblings) if p)
+            # the bio is a run of inline pieces (<font>, <i>, <a>, text); paragraphs are blank pieces,
+            # <br> or block tags. Join the inline pieces as written, then split on paragraph breaks.
+            buf = []
+            for s in lines[-1].next_siblings:
+                name = getattr(s, "name", None)
+                if name == "br":
+                    buf.append("\n\n")
+                elif name in ("p", "div", "ul", "ol", "li", "table", "h1", "h2", "h3", "h4"):
+                    buf.append("\n\n" + s.get_text(" ") + "\n\n")
+                else:
+                    buf.append(s.get_text("") if name else str(s))
+            bio = "\n".join(p for p in (_norm(x) for x in re.split(r"\n\s*\n", "".join(buf))) if p)
+            # degree lines are the italic lines before the bio ("J.D., Harvard Law School, 1991"; other-school
+            # faculty often give no year). Italic publication titles come later, inside the bio.
+            for i in lines[-1].find_all_previous("i"):
+                if body in i.parents and _norm(i.get_text(" ")):
+                    education.insert(0, _norm(i.get_text(" ")))
+    # SUBJECTS is one comma-separated sentence ("Tax policy, tax shelters, federal taxation."): make it a list
+    # (commas inside parentheses don't split; a list's final "and"/"or" is dropped)
+    subjects = [re.sub(r"^(?:and|or)\s+", "", k.strip()) for s in sec.get("SUBJECTS", [])
+                for k in re.split(r",\s*(?![^()]*\))", s.rstrip(". "))]
+    m = ADDRESS_RE.search(_norm(soup.get_text(" ")))
     return {"name": _norm(soup.select_one("span.titlepage").get_text(" ")) if soup.select_one("span.titlepage") else "",
             "rank": " | ".join(title_lines(body.find("b"))) if body else "",
             "office_number": office, "bio": bio, "research_interests": "",
-            "keywords": " | ".join(s for s in sec.get("SUBJECTS", []) if s)}
+            "keywords": " | ".join(k for k in subjects if k),
+            "education": " | ".join(education), "_address": m.group(1) if m else ""}
 
 
 def law_drupal_2025(soup):
@@ -611,26 +652,25 @@ def law_drupal_2025(soup):
         el = soup.select_one(sel)
         return [_norm(i.get_text(" ")) for i in el.select(".field__item")] if el else []
     exp = soup.select_one(".field--name-field-bio-expertise")
-    keywords = [_norm(li.get_text(" ")) for li in exp.find_all("li")] if exp else []
+    keywords = [_inline(li) for li in exp.find_all("li")] if exp else []
     if exp and not keywords:
         keywords = items(".field--name-field-bio-expertise")
     bio_el = soup.select_one("div[id$='-bio'] .field--name-body") or soup.select_one("article .field--name-body")
-    bio = ""
-    if bio_el:
-        paras = [_norm(p.get_text(" ")) for p in bio_el.find_all(["p", "li"])] or [_norm(bio_el.get_text(" "))]
-        bio = "\n".join(p for p in paras if p)
+    bio = _paras(bio_el) if bio_el else ""
+    # education: paragraph items "J.D." / "University of Chicago Law School" / "2004"
+    education = [", ".join(_norm(f.get_text(" ")) for f in e.select(".field__item") if _norm(f.get_text(" ")))
+                 or _norm(e.get_text(" ")) for e in soup.select(".paragraph--type--education-information")]
     addr = ""
     contact = soup.select_one("#block-footer-contact-block")
     if contact:
-        m = re.search(r"(\d+ [A-Z][\w ]+?(?:Road|Rd|Street|St|Avenue|Ave)\.?,? Charlottesville, VA \d{5})",
-                      _norm(contact.get_text(" ")))
+        m = ADDRESS_RE.search(_norm(contact.get_text(" ")))
         addr = m.group(1) if m else ""
     name = soup.select_one("h1.page-title")
     return {"name": _norm(name.get_text(" ")) if name else "",
             "rank": " | ".join(t for t in items(".field--name-field-position-title") if t),
             "office_number": (items(".field--name-field-office") or [""])[0],
             "bio": bio, "research_interests": "", "keywords": " | ".join(k for k in keywords if k),
-            "_address": addr}
+            "education": " | ".join(e for e in education if e), "_address": addr}
 
 
 def law_drupal7_2019(soup):
@@ -651,20 +691,22 @@ def law_drupal7_2019(soup):
     if tblock and not titles:
         titles = [_norm(tblock.get_text(" "))]
     exp = soup.select_one(".views-field-field-bio-expertise")
-    keywords = [_norm(li.get_text(" ")) for li in exp.find_all("li")] if exp else []
+    keywords = [_inline(li) for li in exp.find_all("li")] if exp else []
     bio_el = soup.select_one("div#biography")
-    bio = ""
-    if bio_el:
-        paras = [_norm(p.get_text(" ")) for p in bio_el.find_all(["p", "li"])] or [_norm(bio_el.get_text(" "))]
-        bio = "\n".join(p for p in paras if p)
-    m = re.search(r"(\d+ [A-Z][\w ]+?(?:Road|Rd|Street|St|Avenue|Ave)\.?,? Charlottesville, VA \d{5})",
-                  _norm(soup.get_text(" ")))
+    education = []
+    if bio_el:   # the education list sits inside #biography: take it out first, so the bio is only the text
+        for e in bio_el.select(".field-collection-item-field-education"):
+            parts = [_norm(f.get_text(" ")) for f in e.select(".field-item")]
+            education.append(", ".join(p for p in parts if p) or _norm(e.get_text(" ")))
+            e.decompose()
+    bio = _paras(bio_el) if bio_el else ""
+    m = ADDRESS_RE.search(_norm(soup.get_text(" ")))
     name = soup.select_one("h1.title")
     return {"name": _norm(name.get_text(" ")) if name else "",
             "rank": " | ".join(t for t in titles if t),
             "office_number": field_text(".views-field-field-office-number"),
             "bio": bio, "research_interests": "", "keywords": " | ".join(k for k in keywords if k),
-            "_address": m.group(1) if m else ""}
+            "education": " | ".join(e for e in education if e), "_address": m.group(1) if m else ""}
 
 
 def law_drupal_auto(soup):
@@ -757,6 +799,7 @@ def parse_year(year):
                 "bio": data["bio"] or NOT_PRESENT,
                 "research_interests": data["research_interests"] or NOT_PRESENT,
                 "keywords": data["keywords"] or NOT_PRESENT,
+                "education": data.get("education") or NOT_PRESENT,
                 "dept_address": data["address"] or cfg["dept_address"] or NOT_PRESENT,
                 "office_number": data["office_number"] or NOT_PRESENT,
                 "orcid": data["orcid"], "google_scholar": data["google_scholar"], "ssrn": data["ssrn"],
@@ -770,7 +813,7 @@ def parse_year(year):
             code = NOT_ARCHIVED if prof else NOT_PRESENT  # no profile link at all -> not_present
             row.update({
                 "rank": roster_title or code,
-                "bio": code, "research_interests": code, "keywords": code,
+                "bio": code, "research_interests": code, "keywords": code, "education": code,
                 "dept_address": cfg["dept_address"] or code, "office_number": roster_office or code,
                 "orcid": NA if year < ORCID_START else code,
                 "google_scholar": NA if year < SCHOLAR_START else code,
@@ -806,7 +849,7 @@ def print_coverage(year, rows):
     if not rows:
         return
     print(f"[{year}] field coverage (filled / {NOT_PRESENT} / {NOT_ARCHIVED} / {NA}):")
-    for f in ["rank", "website_link", "bio", "research_interests", "keywords", "dept_address",
+    for f in ["rank", "website_link", "bio", "research_interests", "keywords", "education", "dept_address",
               "office_number", "orcid", "google_scholar", "ssrn"]:
         c = Counter(r[f] if r[f] in (NOT_PRESENT, NOT_ARCHIVED, NA) else "filled" for r in rows)
         print(f"   {f:20s} {c['filled']:4d} / {c[NOT_PRESENT]:4d} / {c[NOT_ARCHIVED]:4d} / {c[NA]:4d}")
@@ -946,6 +989,18 @@ Rules:
 """
 
 
+def clean_page(cache_file, keep_footer=False):
+    """Cleaned HTML for an LLM: no scripts, styles, navigation, forms or images; only href attributes kept.
+    keep_footer: the Drupal sites put the school address in the footer, which the Python extractors read."""
+    soup = soup_of(cache_file)
+    drop = ["script", "style", "noscript", "nav", "header", "form", "iframe", "svg", "img", "link", "meta"]
+    for t in soup(drop if keep_footer else drop + ["footer"]):
+        t.decompose()
+    for t in soup.find_all(True):
+        t.attrs = {k: v for k, v in t.attrs.items() if k == "href"}
+    return re.sub(r"\n\s*\n+", "\n", str(soup.body or soup))
+
+
 def llm_prep(year):
     outdir = OUT / "llm" / str(year)
     outdir.mkdir(parents=True, exist_ok=True)
@@ -954,13 +1009,7 @@ def llm_prep(year):
     for p in load_manifest(year):
         if p["status"] != "ok":
             continue
-        soup = soup_of(p["cache_file"])
-        for t in soup(["script", "style", "noscript", "nav", "header", "footer",
-                       "form", "iframe", "svg", "img", "link", "meta"]):
-            t.decompose()
-        for t in soup.find_all(True):
-            t.attrs = {k: v for k, v in t.attrs.items() if k == "href"}
-        cleaned = re.sub(r"\n\s*\n+", "\n", str(soup.body or soup))
+        cleaned = clean_page(p["cache_file"])
         slug = re.sub(r"[^\w]+", "_", urlparse(p["url"]).path).strip("_")[-60:] or "index"
         path = outdir / f"{p['role']}_{slug}.html"
         path.write_text(f"<!-- source: {p['url']} snapshot: {p['timestamp']} -->\n{cleaned}",

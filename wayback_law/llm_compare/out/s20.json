@@ -1,0 +1,32 @@
+{
+  "id": "s20",
+  "model": "claude-opus-5-5 (claude.ai chat)",
+  "effort": "chat",
+  "source": "chat (manual)",
+  "extracted": {
+    "name": "Deborah Hellman",
+    "rank": [
+      "D. Lurton Massee Professor of Law",
+      "F. D. G. Ribble Professor of Law"
+    ],
+    "bio": "Deborah Hellman joined the Law School in 2012 after serving on the faculty of the University of  Maryland  School of Law since 1994.\n\nHellman’s work focuses on discrimination and equality. She is the author of When is Discrimination Wrong? (Harvard Univ. Press, 2008) and co-editor of  The Philosophical Foundations of Discrimination Law (Oxford Univ. Press, 2013).  In addition, she writes about the constitutionality of campaign finance laws and the obligations of professional roles, especially in the context of clinical medical research.  She teaches contracts, constitutional law and classes related to the theory of equal protection and the relationship between money and rights.\n\nHellman was a fellow at the Woodrow Wilson International Center for Scholars (2005-06) and the Eugene P. Beard Faculty Fellow in Ethics at the Edmond J. Safra Center for Ethics at Harvard University (2004-05). She was awarded a National Endowment for the Humanities Fellowship for University Teachers in 1999 and was a visiting professor at the University of Pennsylvania Law School in 2007-08 and at the University of Virginia in the fall of 2011.\n\nScholarship Profile: Drilling Down on Discrimination and Equality (Virginia Journal 2013)",
+    "research_interests": null,
+    "keywords": [
+      "Affirmative action",
+      "bioethics",
+      "campaign finance reform",
+      "constitutional law",
+      "constitutional theory",
+      "equal protection",
+      "ethics",
+      "jurisprudence"
+    ],
+    "dept_address": "580 Massie Road, Charlottesville, VA 22903-1738",
+    "office_number": "WB179C",
+    "orcid": null,
+    "google_scholar": null,
+    "ssrn": null
+  },
+  "usage": null,
+  "cost_usd": null
+}

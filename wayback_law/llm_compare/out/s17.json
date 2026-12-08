@@ -1,0 +1,25 @@
+{
+  "id": "s17",
+  "model": "claude-opus-5-5 (claude.ai chat)",
+  "effort": "chat",
+  "source": "chat (manual)",
+  "extracted": {
+    "name": "A. Sprightley Ryan",
+    "rank": [
+      "Professor of Law, General Faculty",
+      "Director of Externships"
+    ],
+    "bio": "A. Sprightley Ryan professor of law, general faculty and director of externships. Externships allow students to work full-time or part-time doing legal work for public service employers while earning academic credit. As director, Ryan counsels students in the program or who are considering an externship, including advice on selecting an employer. Ryan also teaches a seminar to students in the UVA Law in DC externship program that helps participants make connections between legal theory and practice.\n\nRyan most recently served as inspector general of the Smithsonian Institution, where she led an independent office that conducts performance audits and investigates crimes relating to the organization's programs and operations.\n\nAt Berkeley, Ryan was editor-in-chief of the Ecology Law Quarterly. After graduating from Boalt Hall, she clerked for Judge Joyce Hens Green of the U.S. District Court for the District of Columbia. She then practiced with the law firm Beveridge & Diamond in Washington, D.C. In 1995 she joined the Environmental Crimes Section of the U.S. Department of Justice as a trial attorney, and during that time served as a special assistant U.S. attorney with the U.S. Attorney's Office for the District of Columbia. In 2000 she became an adjunct professor of law at the College of William & Mary, where she taught a course in legal skills and ethics, advanced brief writing and a seminar on the Electoral College.\n\nRyan joined the Smithsonian's Office of the Inspector General as counsel in 2003, became assistant inspector general for investigations in 2005, and in 2007 was named inspector general.",
+    "research_interests": null,
+    "keywords": [
+      "Externships"
+    ],
+    "dept_address": "580 Massie Road\nCharlottesville, VA 22903",
+    "office_number": "SL245C",
+    "orcid": null,
+    "google_scholar": null,
+    "ssrn": null
+  },
+  "usage": null,
+  "cost_usd": null
+}

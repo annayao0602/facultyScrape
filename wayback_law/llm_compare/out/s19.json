@@ -1,0 +1,30 @@
+{
+  "id": "s19",
+  "model": "claude-opus-5-5 (claude.ai chat)",
+  "effort": "chat",
+  "source": "chat (manual)",
+  "extracted": {
+    "name": "Nelson Camilo Sánchez León",
+    "rank": [
+      "Assistant Professor of Law, General Faculty",
+      "Director, Center for International & Comparative Law",
+      "Director, Human Rights Program",
+      "Director, International Human Rights Law Clinic"
+    ],
+    "bio": "Nelson Camilo Sánchez joined the UVA Law faculty in 2018 as director of the International Human Rights Clinic. He has worked as a consultant and legal expert on different human rights issues for academic, intergovernmental and nongovernmental organizations.\n\nHe is formerly research director of the Center for the Study of Law, Justice, and Society (Dejusticia) and associate professor of law at the Universidad Nacional de Colombia in Bogota. Before joining Dejusticia in 2008, Sánchez served with the Inter-American Commission on Human Rights and Colombian Commission of Jurists.\n\nSánchez has also been a visiting professor at UVA and the University of Essex, as well as an adjunct lecturer at Universidad Javeriana de Cali and Universidad de Los Andes.\n\nHe has published eight books, including most recently, in 2017, “Land in Transition: Transitional Justice, Land Restitution and Agrarian Reform in Colombia,” “Land and Ethnic Territories Restitution: Justifications, Dilemas and Strategies” and “Debates on the Land Restitution Law.”\n\nHis teaching interests include transitional justice, international human rights law, corporate responsibility for human rights violations during conflicts, inter-American human rights system, and economic, social and cultural rights.\n\nSánchez has been a regular contributor to the Colombian newspaper El Espectador, and writes editorials for Open democracy and Global Rights blogs, Americas Quarterly and the Due Process of Law Foundation Blog. A number of these articles have been translated from Spanish or English into French, Portuguese, German, Turkish and Arabic.",
+    "research_interests": null,
+    "keywords": [
+      "International human rights law",
+      "Inter-American human rights system",
+      "Business and human rights",
+      "Transitional justice"
+    ],
+    "dept_address": "580 Massie Road\nCharlottesville, VA 22903",
+    "office_number": "SL245E",
+    "orcid": null,
+    "google_scholar": null,
+    "ssrn": null
+  },
+  "usage": null,
+  "cost_usd": null
+}

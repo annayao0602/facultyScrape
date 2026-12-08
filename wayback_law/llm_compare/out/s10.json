@@ -1,0 +1,28 @@
+{
+  "id": "s10",
+  "model": "claude-opus-5-5 (claude.ai chat)",
+  "effort": "chat",
+  "source": "chat (manual)",
+  "extracted": {
+    "name": "John F. Duffy",
+    "rank": [
+      "Samuel H. McCoy II Professor of Law",
+      "Elizabeth D. and Richard A. Merrill Professor of Law"
+    ],
+    "bio": "John Duffy joined the Law School in 2011 after serving on the faculty at George Washington University Law School since 2003. Duffy teaches torts, administrative law, patent law and international intellectual property law.\n\nIn the field of intellectual property, Duffy has been identified as one of the 25 most-influential people in the nation by The American Lawyer and one of the 50 most influential people in the world by the U.K. publication Managing Intellectual Property. He was named a legal “visionary” by the Legal Times in 2009 and has been profiled in BusinessWeek.\n\nAfter receiving an undergraduate degree in physics, Duffy served as articles editor on the University of Chicago Law Review and was awarded an Olin Fellowship in Law and Economics. Duffy clerked for Judge Stephen Williams on the U.S. Court of Appeals for the D.C. Circuit and for U.S. Supreme Court Justice Antonin Scalia, served as an attorney adviser in the Department of Justice’s Office of Legal Counsel, and practiced law with the Washington, D.C., firm Covington & Burling.\n\nSince entering academia in 1996, Duffy has been on the faculty of the Benjamin N. Cardozo School of Law and the William and Mary School of Law, and has also served as a visiting professor at the University of Chicago. He has published articles in the University of Chicago Law Review, Columbia Law Review, Texas Law Review and Supreme Court Review, and he is the co-author of a casebook on patent law.\n\nScholarship Profile: Regulatory Structure and the Intellectual Property System (Virginia Journal 2011)\n\nMore: Duffy to Join Law School, Strengthen IP Faculty",
+    "research_interests": null,
+    "keywords": [
+      "Intellectual property",
+      "Patents",
+      "Administrative law",
+      "Separation of powers law"
+    ],
+    "dept_address": "580 Massie Road\nCharlottesville, VA 22903",
+    "office_number": "WB302H",
+    "orcid": null,
+    "google_scholar": null,
+    "ssrn": null
+  },
+  "usage": null,
+  "cost_usd": null
+}

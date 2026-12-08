@@ -1,0 +1,28 @@
+{
+  "id": "s15",
+  "model": "claude-opus-5-5 (claude.ai chat)",
+  "effort": "chat",
+  "source": "chat (manual)",
+  "extracted": {
+    "name": "Caleb E. Nelson",
+    "rank": [
+      "Emerson G. Spies Distinguished Professor of Law",
+      "Caddell and Chapman Professor of Law"
+    ],
+    "bio": "Caleb Nelson teaches civil procedure, federal courts and statutory interpretation. He is a past winner of UVA’s All-University Teaching Award as well as the national Federalist Society’s Paul M. Bator Award (which recognizes excellence in both teaching and scholarship).  His articles have appeared in the Harvard Law Review, the Yale Law Journal, the Columbia Law Review, the University of Chicago Law Review, the Virginia Law Review and other leading journals. He is also the author of a casebook on statutory interpretation, published by Foundation Press. He is an elected member of the American Law Institute.\n\nNelson earned his undergraduate degree from Harvard, where he majored in mathematics, won the Wendell Prize and was elected to Phi Beta Kappa as a junior.  Before attending Yale Law School, he was managing editor of The Public Interest, a domestic-policy quarterly.  After earning his law degree, Nelson clerked for Judge Stephen F. Williams on the U.S. Court of Appeals for the D.C. Circuit and Justice Clarence Thomas on the U.S. Supreme Court.  From 1995 to 1998, he practiced law with the Cincinnati firm of Taft, Stettinius & Hollister, where he focused on appellate litigation. He joined the Virginia faculty as an associate professor in 1998 and became a full professor in 2003.\n\nScholarship Profile: Shedding New Light on Old Problems (Virginia Journal 2007)",
+    "research_interests": null,
+    "keywords": [
+      "Constitutional law",
+      "Civil procedure",
+      "Legislation",
+      "Federal courts"
+    ],
+    "dept_address": "580 Massie Road\nCharlottesville, VA 22903",
+    "office_number": "WB378",
+    "orcid": null,
+    "google_scholar": null,
+    "ssrn": null
+  },
+  "usage": null,
+  "cost_usd": null
+}

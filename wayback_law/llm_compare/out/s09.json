@@ -1,0 +1,31 @@
+{
+  "id": "s09",
+  "model": "claude-opus-5-5 (claude.ai chat)",
+  "effort": "chat",
+  "source": "chat (manual)",
+  "extracted": {
+    "name": "Xiao Wang",
+    "rank": [
+      "Assistant Professor of Law, General Faculty",
+      "Director, Supreme Court Litigation Clinic",
+      "Assistant Professor of Public Policy, General Faculty, Batten School of Leadership and Public Policy"
+    ],
+    "bio": "Xiao Wang is director of the Supreme Court Litigation Clinic. He has led appeals and argued cases before the U.S. Supreme Court, the federal courts of appeals, and other federal courts and agencies. In addition, he organizes the En Banc Institute and supervises the National Appellate Clinic Network, which was recognized as a finalist for Bloomberg Law’s Law School Innovation Program. Wang previously worked as a litigator at Williams & Connolly and Wilkinson Stekloff, where he led investigations or litigation on behalf of Mars, Under Armour and the National Football League.\n\nWang writes about federal courts, constitutional law, and law and religion. His work has appeared in the Michigan Law Review, Vanderbilt Law Review and Columbia Law Review Forum, and his popular writing has appeared in Bloomberg, the Chicago Tribune and the Los Angeles Times.\n\nPrior to joining the Law School, Wang taught at Northwestern Pritzker School of Law as a clinical assistant professor and director of the Appellate Advocacy Center, where he supervised the Supreme Court and Federal Appellate clinics. Wang clerked for Judge Karen N. Moore of the U.S. Court of Appeals for the Sixth Circuit and Judge Lucy H. Koh of the U.S. District Court for the Northern District of California. He earned his B.A. in economics and master’s in public policy from the University of Virginia, where he was a Jefferson Scholar. He earned his J.D. from Yale Law School, where he was a Truman Scholar. Before law school, he worked as a consultant at McKinsey & Co.",
+    "research_interests": null,
+    "keywords": [
+      "Appellate advocacy",
+      "Constitutional law",
+      "Federal courts",
+      "Immigration and refugee law",
+      "Religion and law",
+      "Supreme Court"
+    ],
+    "dept_address": "580 Massie Road\nCharlottesville, VA 22903",
+    "office_number": "SL245C",
+    "orcid": null,
+    "google_scholar": null,
+    "ssrn": "https://papers.ssrn.com/sol3/cf_dev/AbsByAuth.cfm?per_id=3645807"
+  },
+  "usage": null,
+  "cost_usd": null
+}

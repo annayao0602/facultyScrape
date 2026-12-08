@@ -1,0 +1,31 @@
+{
+  "id": "s13",
+  "model": "claude-opus-5-5 (claude.ai chat)",
+  "effort": "chat",
+  "source": "chat (manual)",
+  "extracted": {
+    "name": "Daniel R. Ortiz",
+    "rank": [
+      "Michael J. and Jane R. Horvitz Distinguished Professor of Law",
+      "Director, Supreme Court Litigation Clinic"
+    ],
+    "bio": "Daniel Ortiz, who came to Virginia in 1985, has a wide variety of interests. A Phi Beta Kappa and summa cum laude Yale graduate, he earned a triple major in mathematics, English and history, the arts and letters. Now as a member of the Virginia law faculty, he teaches constitutional law, administrative law, electoral law, civil procedure and legal theory. In 1992 he received the Z Society Distinguished Teaching Award at the University of Virginia. He served as the Harrison Foundation Research Professor in 1992-95, the Elizabeth D. and Richard A. Merrill Research Professor in 1996-99, and the Joseph C. Carter, Jr., Research Professor in 2000-03.\n\nAfter graduation from Yale, Ortiz spent two years on a Marshall Scholarship at the University of Oxford, where he completed a Master of Philosophy degree in English studies. Then he returned to Yale for law school and received his J.D. in 1983. He clerked for Judge Stephen G. Breyer of the U.S. Court of Appeals for the First Circuit in Boston and for U.S. Supreme Court Justice Lewis F. Powell Jr. He was a visiting professor at the University of Southern California in 1991 and 1994-96 and at the University of California at Berkeley (Boalt Hall) in 1999.\n\nScholarship Profile: On Democracy: Fair Elections are Freedom's First Bulwark (Virginia Journal 2001)",
+    "research_interests": null,
+    "keywords": [
+      "Constitutional law",
+      "Administrative law",
+      "Interstate commerce",
+      "Electoral law",
+      "Civil procedure",
+      "Legal theory",
+      "Campaign finance reform"
+    ],
+    "dept_address": "580 Massie Road\nCharlottesville, VA 22903",
+    "office_number": "WB171C",
+    "orcid": null,
+    "google_scholar": null,
+    "ssrn": null
+  },
+  "usage": null,
+  "cost_usd": null
+}

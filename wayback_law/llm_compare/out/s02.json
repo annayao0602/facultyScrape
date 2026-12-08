@@ -1,0 +1,27 @@
+{
+  "id": "s02",
+  "model": "claude-opus-5-5 (claude.ai chat)",
+  "effort": "chat",
+  "source": "chat (manual)",
+  "extracted": {
+    "name": "Alison Gocke",
+    "rank": [
+      "Associate Professor of Law",
+      "Director, Program in Law, Communities and the Environment (PLACE)"
+    ],
+    "bio": "Alison Gocke’s research lies primarily in the fields of energy law, environmental law and administrative law, with a particular focus on the intellectual framework behind our environmental regulations. She is interested in the legal institutions and doctrines that play a central role in regulating our environmental problems, including their historical origins, what they were originally designed to address, and how they may (or may not) be changing in the face of modern environmental problems like climate change. She is also interested in how our historical and present approaches to environmental and energy regulation influence our ideas of governance more broadly. Her work is published or forthcoming in the Harvard Environmental Law Review, the U.C. Davis Law Review, and the Duke Environmental Law and Policy Forum.\n\nGocke graduated with highest distinction from Princeton University with an A.B. in intellectual history and a minor in environmental studies. She holds a law degree from Stanford Law School and a Master of Science in environment and natural resources from the Stanford School of Earth Sciences. Before joining the faculty, she was a Bigelow Fellow at the University of Chicago Law School. Previously, Gocke was the co-director of the Environmental Protection Clinic at the Yale Law School, a legal fellow at the Natural Resources Defense Council and a law clerk to Judge Guido Calabresi of the U.S. Court of Appeals for the Second Circuit.",
+    "research_interests": null,
+    "keywords": [
+      "Energy law",
+      "Environmental law",
+      "Administrative law"
+    ],
+    "dept_address": "580 Massie Road\nCharlottesville, VA 22903",
+    "office_number": "WB179D",
+    "orcid": "https://orcid.org/0000-0001-8791-7476",
+    "google_scholar": null,
+    "ssrn": null
+  },
+  "usage": null,
+  "cost_usd": null
+}

@@ -1,0 +1,27 @@
+{
+  "id": "s11",
+  "model": "claude-opus-5-5 (claude.ai chat)",
+  "effort": "chat",
+  "source": "chat (manual)",
+  "extracted": {
+    "name": "Deirdre M. Enright",
+    "rank": [
+      "Director of Investigation, Innocence Project Clinic",
+      "Professor of Law, General Faculty"
+    ],
+    "bio": "Deirdre Enright is director of investigation for the Law School's Innocence Project Clinic. Enright previously worked at the Virginia Capital Representation Resource Center, where she represented clients and consulted on cases in all stages of capital litigation, with primary focus on federal and state post-conviction proceedings and Supreme Court certiorari review. After graduating from the University of Virginia Law School in 1992, Enright worked as a staff attorney at the Mississippi Capital Defense Resource Center.",
+    "research_interests": null,
+    "keywords": [
+      "Innocence cases",
+      "DNA exoneration",
+      "Criminal investigation"
+    ],
+    "dept_address": "580 Massie Road\nCharlottesville, VA 22903",
+    "office_number": "SL247",
+    "orcid": null,
+    "google_scholar": null,
+    "ssrn": null
+  },
+  "usage": null,
+  "cost_usd": null
+}

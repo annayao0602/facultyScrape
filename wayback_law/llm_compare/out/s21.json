@@ -1,0 +1,32 @@
+{
+  "id": "s21",
+  "model": "claude-opus-5-5 (claude.ai chat)",
+  "effort": "chat",
+  "source": "chat (manual)",
+  "extracted": {
+    "name": "John C. Harrison",
+    "rank": [
+      "James Madison Distinguished Professor of Law"
+    ],
+    "bio": "John C. Harrison joined the faculty in 1993 as an associate professor of law after a distinguished career with the U.S. Department of Justice. His teaching subjects include constitutional history, federal courts, remedies, corporations, civil procedure, legislation and property. In 2008 he was on leave from the Law School to serve as counselor on international law in the Office of the Legal Adviser at the U.S. Department of State.\n\nA 1977 graduate of the University of Virginia, Harrison earned his law degree in 1980 at Yale, where he served as editor of the Yale Law Journal and editor and articles editor of the Yale Studies in World Public Order. He was an associate at Patton Boggs & Blow in Washington, D.C., and clerked for Judge Robert Bork on the U.S. Court of Appeals for the District of Columbia Circuit. He worked with the Department of Justice from 1983-93, serving in numerous capacities, including deputy assistant attorney general in the Office of Legal Counsel (1990-93).\n\nScholarship Profile: The Constitution Outside the Supreme Court (Virginia Journal 2001)",
+    "research_interests": null,
+    "keywords": [
+      "Administrative Law",
+      "constitutional history",
+      "constitutional law",
+      "federal courts",
+      "First Amendment",
+      "property",
+      "remedies",
+      "declaratory judgments",
+      "injunctions"
+    ],
+    "dept_address": "580 Massie Road, Charlottesville, VA 22903-1738",
+    "office_number": "WB375",
+    "orcid": null,
+    "google_scholar": null,
+    "ssrn": null
+  },
+  "usage": null,
+  "cost_usd": null
+}

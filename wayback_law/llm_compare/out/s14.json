@@ -1,0 +1,32 @@
+{
+  "id": "s14",
+  "model": "claude-opus-5-5 (claude.ai chat)",
+  "effort": "chat",
+  "source": "chat (manual)",
+  "extracted": {
+    "name": "Saikrishna Prakash",
+    "rank": [
+      "James Monroe Distinguished Professor of Law"
+    ],
+    "bio": "Saikrishna Prakash’s scholarship focuses on separation of powers, particularly executive powers. He teaches Constitutional Law, Foreign Relations Law and Presidential Powers at the Law School.\n\nPrakash’s most recent book, “The Living Presidency: An Originalist Argument Against Its Ever-Expanding Powers,” was published by Harvard Belknap Press in 2020. He also authored “Imperial from the Beginning: The Constitution of the Original Executive” (Yale University Press, 2015). The former book focuses on the modern presidency while the latter considers the presidency of the Founders.\n\nPrakash has authored over 75 law review articles. Among them are “Of Synchronicity and Supreme Law” in the Harvard Law Review, “The Indefensible Duty to Defend” in the Columbia Law Review, and “50 States, 50 Attorneys General and 50 Approaches to the Duty to Defend” and “The Executive Power Over Foreign Affairs” in the Yale Law Journal.\n\nPrakash has published op-eds in The New York Times, The Wall Street Journal and the Los Angeles Times. At the request of Democrats and Republicans, he has testified before Congress on matters of presidential removal, the Mueller Report and how Congress might better check the presidency. He is currently a Miller Center Senior Fellow. In 2015, he received the Roger Traynor award for faculty scholarship. In the same year, he received an honorable mention from the American Society of Legal Writers for his book “Imperial from the Beginning.” He has given named lectures at William & Mary Law School, Princeton University and Toledo Law School, and keynote addresses at several conferences.\n\nPrakash majored in economics and political science at Stanford University. At Yale Law School, he served as senior editor of the Yale Law Journal and received the John M. Olin Fellowship in Law, Economics and Public Policy. He subsequently clerked for Judge Laurence H. Silberman of the U.S. Court of Appeals for the District of Columbia Circuit and for Justice Clarence Thomas of the U.S. Supreme Court. After practicing in New York for two years, he served as a visiting professor at the University of Illinois College of Law and as an associate professor at Boston University School of Law. He then spent several years at the University of San Diego School of Law as the Herzog Research Professor of Law. Prakash has been a visiting professor at Northwestern University and the University of Chicago. He also has served as a James Madison Fellow at Princeton University and Visiting Research Fellow at the Hoover Institution of War & Peace at Stanford University.\n\nScholarship Profile: Originalism and the Separation of Powers (Virginia Journal 2013)",
+    "research_interests": null,
+    "keywords": [
+      "Presidential powers",
+      "Congressional powers",
+      "Impeachment",
+      "Executive privilege",
+      "Separation of powers",
+      "War powers",
+      "Treaty power",
+      "Emergency powers",
+      "Duty to defend the constitutionality of statutes"
+    ],
+    "dept_address": "580 Massie Road\nCharlottesville, VA 22903",
+    "office_number": "WB371",
+    "orcid": null,
+    "google_scholar": null,
+    "ssrn": null
+  },
+  "usage": null,
+  "cost_usd": null
+}

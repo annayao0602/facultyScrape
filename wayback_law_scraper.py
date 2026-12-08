@@ -76,7 +76,7 @@ def _blank(target):
             "profile": {"name": None, "rank": None, "bio": None, "interests": None,
                         "keywords": None, "office": None, "address": None}}
 
-CONFIG = {y: _blank(f"{y}0815") for y in (2005, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025)}
+CONFIG = {y: _blank(f"{y}0815") for y in (2005, *range(2006, 2015), 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025)}
 
 # Roster pages chosen by hand from discover output (see PROGRESS.md change log).
 # 2005: the site is a frameset; the faculty-only list is the inner frame (Fr1), so that frame
@@ -112,6 +112,24 @@ CONFIG[2016]["roster_url"] = "http://www.law.virginia.edu/html/faculty/resident.
 CONFIG[2016]["profile_regex"] = CONFIG[2015]["profile_regex"]
 CONFIG[2016]["extractor"] = "law_fhp_2015"
 
+# Scope (step 5): which faculty category the roster puts each person in. The 2015-16 page has three <h3>
+# sections, the same categories as the later site's faculty_type filter (521 / 6506 / 6501).
+# 2006-2014 (task 3): the same resident.htm page, archived every year, with the same three <h3> sections
+# and FHPbI/<number> profile links as 2015 (checked 2006, 2010, 2013). Closest roster captures:
+# 2006 0820, 2007 0824, 2008 0915, 2009 0819, 2010 0531 (76 days; nothing closer), 2011 0903, 2012 0902,
+# 2013 0819, 2014 0923. Profile pages use at least one OTHER template than 2015 (a 2011 capture has no
+# fac_sidebar / faculty_body): check templates after fetch before trusting the extractor.
+for _y in range(2006, 2015):
+    CONFIG[_y]["roster_url"] = CONFIG[2015]["roster_url"]
+    CONFIG[_y]["roster_window_days"] = 120
+    CONFIG[_y]["profile_regex"] = CONFIG[2015]["profile_regex"]
+    CONFIG[_y]["extractor"] = "law_fhp_2015"     # placeholder: 2015 template only; verify after fetch
+
+for _y in (*range(2006, 2015), 2015, 2016):
+    CONFIG[_y]["roster_sections"] = {"tag": "h3", "map": {
+        "Resident Faculty": "resident", "Visiting Faculty": "visiting",
+        "University Faculty From Other Disciplines": "other_discipline"}}
+
 # 2019 and 2022: Drupal 7 site (older template than 2025). The Resident filter page
 # (?faculty_type=521) isn't archived within 120 days, and the full directory adds ~19 emeritus
 # faculty with no type label on the cards. So use the "Quick Guide to Resident Faculty":
@@ -144,10 +162,17 @@ for _y in (2023, 2024):
 # 2023: Szeptycki is on every Quick Guide capture through 20230606 and on the 2024 Resident filter, but on no
 # Resident filter capture Sep 2023-Mar 2024 (probably filed under another faculty type for a while).
 # Confirmed by hand 2026-12-03 that he didn't leave. Profile archived 20230619 (57 days).
+# Every other year's roster holds one category only, so the whole page has one scope:
+for _y, _why in [(2005, "roster: faculty directory, which has no visiting or other-discipline section")] + \
+        [(_y, "roster: Quick Guide to Resident Faculty") for _y in range(2017, 2023)] + \
+        [(_y, "roster: Resident Faculty filter (faculty_type=521)") for _y in (2023, 2024, 2025)]:
+    CONFIG[_y]["roster_scope"] = ("resident", _why)
+
 CONFIG[2023]["roster_additions"] = [
     {"name": "Leon Szeptycki", "link": "https://www.law.virginia.edu/faculty/profile/ls9u/1213470",
      "source_url": "https://www.law.virginia.edu/faculty/resident-quick-guide", "source_ts": "20230606053523",
-     "note": "on the Jun 2023 Quick Guide; missing from the Resident filter; confirmed by hand"},
+     "note": "on the Jun 2023 Quick Guide; missing from the Resident filter; confirmed by hand",
+     "scope": ("resident", "manual addition: listed on the Jun 2023 Quick Guide to Resident Faculty")},
 ]
 
 # Profile extractors (structure-based; CSS selectors alone can't reach these fields).
@@ -155,7 +180,7 @@ CONFIG[2023]["roster_additions"] = [
 CONFIG[2005]["extractor"] = "law_notes_directory_card"   # 2005-06 directory cards: name, title, Office:
 CONFIG[2015]["extractor"] = "law_fhp_2015"               # 2015 faculty home pages: sidebar + body
 
-FIELDS = ["year", "name", "rank", "website_link", "bio", "research_interests", "keywords", "education",
+FIELDS = ["year", "name", "rank", "scope", "scope_source", "website_link", "bio", "research_interests", "keywords", "education",
           "dept_address", "office_number", "orcid", "google_scholar", "ssrn",
           "roster_source_url", "roster_snapshot_ts", "profile_snapshot_ts",
           "profile_days_from_target", "method"]
@@ -773,21 +798,42 @@ def parse_year(year):
     rows, seen, empty_flag = [], set(), False
     roster_method = "css" if cfg["item"] else ("profile-link heuristic" if cfg["profile_regex"] else "none")
 
-    entries = []   # (name, roster_title, link, roster_office, roster_source_url, roster_snapshot_ts, roster_method)
+    def scopes_on(rp):
+        """profile link -> (scope, source) from the section heading above it (roster_sections)."""
+        sec = cfg.get("roster_sections")
+        if not sec:
+            return {}
+        out, cur = {}, None
+        for el in soup_of(rp["cache_file"]).find_all([sec["tag"], "a"]):
+            if el.name == sec["tag"]:
+                head = _norm(el.get_text(" "))
+                cur = sec["map"].get(head, f"unknown ({head})")
+                cur_head = head
+            elif el.get("href") and cur:
+                out.setdefault(url_key(urldefrag(urljoin(rp["url"], el["href"]))[0]),
+                               (cur, f'roster section "{cur_head}"'))
+        return out
+
+    # (name, roster_title, link, roster_office, roster_source_url, roster_snapshot_ts, roster_method, scope)
+    entries = []
     for rp in roster_pages:
         if len(soup_of(rp["cache_file"]).get_text(strip=True)) < 500:
             empty_flag = True  # likely a JS-rendered shell
-        entries += [(*e, rp["url"], rp["timestamp"], roster_method) for e in roster_entries(cfg, rp)]
+        sec = scopes_on(rp)
+        entries += [(*e, rp["url"], rp["timestamp"], roster_method,
+                     sec.get(url_key(e[2])) or cfg.get("roster_scope") or ("", ""))
+                    for e in roster_entries(cfg, rp)]
     for a in cfg.get("roster_additions", []):
         entries.append((a["name"], "", a["link"], "", a["source_url"], a["source_ts"],
-                        f"manual addition ({a['note']})"))
+                        f"manual addition ({a['note']})", a.get("scope", ("", ""))))
 
-    for name, roster_title, link, roster_office, src_url, src_ts, r_method in entries:
+    for name, roster_title, link, roster_office, src_url, src_ts, r_method, (scope, scope_src) in entries:
         key = re.sub(r"\s+", " ", name).strip().lower()
         if not key or key in seen:
             continue
         seen.add(key)
         row = {"year": year, "name": name, "website_link": link or NOT_PRESENT,
+               "scope": scope or NOT_PRESENT, "scope_source": scope_src,
                "roster_source_url": src_url, "roster_snapshot_ts": src_ts}
         prof = by_url.get(link) or by_url_ci.get(url_key(link))
         if prof and prof["status"] == "ok":

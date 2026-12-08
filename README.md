@@ -47,7 +47,7 @@ Four of them have no faculty section and produce no rows: `ureg_c9_e530`, `ureg_
 ### `wayback_law/`: Law website data
 | File | Contents |
 |---|---|
-| `faculty_<year>.csv` (2005, 2015–2025) | **Main website output:** one row per person per year (name, rank, bio, keywords, education, office, identifiers, snapshot provenance, missingness codes) |
+| `faculty_<year>.csv` (2005, 2015–2025) | **Main website output:** one row per person per year (name, rank, scope, bio, keywords, education, office, identifiers, snapshot provenance, missingness codes) |
 | `people.csv` | Draft person table: rows linked by name, computing ID, profile number or ORCID; `review_note` flags cases to check |
 | `changelog.csv` | Roster URL, snapshot date and coverage per year |
 | `manifest_{year}.json` | Every page fetched: URL, snapshot timestamp, days from the target date, cache file, status |

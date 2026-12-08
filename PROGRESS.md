@@ -26,7 +26,7 @@ A dataset of all UVA faculty by school/department by year (2000–present), plus
 ### Immediate next step
 **Law website data so far:** 2005 and 2015–2025 are fetched and parsed (12 years, 1,184 person-years). 2005 and 2015 are matched to the ureg: 91% (2006) and 98% (2015) of ureg regular faculty are found on the website (§5.9). The site moved from Lotus Notes to Drupal 7 between Aug 2016 and Aug 2017, and to the current Drupal template between Jun and Sep 2023 (§5.10–5.12).
 
-**Now:** step 8 is done for Law (§5.13): the LLM matched or beat the Python extractors on every field; the Python bugs it found are fixed, and there is a new `education` column. Next: choose the second school, and decide whether to start it with LLM extraction (§5.13, last paragraph).
+**Now:** step 8 is done for Law (§5.13), and every row has a `scope` tag (§5.14); filter to `scope = resident` for a series comparable across 2005–2025. Next for Law: the combined Registrar + website person-year table, and whether to scrape 2006–2014 from the website.
 
 Always **parse all years in one command** (`people.csv` and `changelog.csv` are rebuilt from the years passed). Other candidates afterwards: step 5a (2005 bios), step 6 (`fhpmediasub` keywords), step 8 (Python vs. LLM).
 
@@ -371,7 +371,7 @@ Checked by content hash (no duplicate pages) and by matching each roster name to
 - **One name per page**: `parse` de-duplicates by lowercased name only.
 - **`fetch` stores the Archive's URL in the manifest** (sometimes with `:80`), not the requested URL. Storing both would be cleaner.
 - **The manifest doesn't record how each page was found** (exact URL / capitalization fallback / `notes_fallback()`). Add a `found_via` field so the methods write-up can report fallback rates.
-- The 2015 page includes visiting and other-school faculty; the page sections should be used to tag them (needs a selector or LLM step).
+- ~~The 2015 page includes visiting and other-school faculty; the page sections should be used to tag them.~~ **Done 2026-12-08**: `scope` column (§5.14).
 - `notes_fallback()` runs one prefix query on the whole `.nsf` database; it may hit 504s. If it does, narrow the window or query by view.
 - The script name says "law" but nearly everything is generic; school-specific values live only in `DOMAIN`, `HOMEPAGE`, `OUT`, and `CONFIG`. A refactor could move these into a per-school config file.
 
@@ -627,6 +627,29 @@ The plan in §4 asks for profiles from two schools; this run is Law only. Repeat
 
 **What it means for the next schools:** an LLM step matched or beat hand-written extractors on every field and every template, with no per-template code. A reasonable workflow for a new school is LLM extraction first, with Python extractors only where volume or cost calls for them, and this comparison (`sample` → `export`/`run` → `score`) used to check either one. Caveats: agreements are assumed correct (a shared error wouldn't show); Law only (§4 asks for two schools); chat, not API, so no enforced schema and unknown effort; it isn't known whether the chat read the pages or wrote code; `education` was not part of the comparison.
 
+### 5.14 Scope tags (2026-12-08)
+Every row of `faculty_<year>.csv` now has `scope` (`resident` / `visiting` / `other_discipline`) and `scope_source` (where the tag came from). No LLM needed: it comes from the roster itself.
+
+| Years | Roster | Rule |
+|---|---|---|
+| 2005 | Faculty directory (FDBN) | Whole page = resident (no visiting or other-discipline section; no visiting titles) |
+| 2015–16 | `resident.htm` | The `<h3>` section above each link: "Resident Faculty", "Visiting Faculty", "University Faculty From Other Disciplines" (`roster_sections` in `CONFIG`) |
+| 2017–22 | Quick Guide to Resident Faculty | Whole page = resident (`roster_scope`) |
+| 2023–25 | Resident filter (`faculty_type=521`) | Whole page = resident; Szeptycki's manual addition = resident (from the Quick Guide) |
+
+The three 2015–16 sections are the same categories as the later site's filter (521 Resident, 6506 Visiting, 6501 Other Disciplines), so `scope = resident` is the consistent series for every year.
+
+| | 2015 | 2016 |
+|---|---|---|
+| resident | 91 | 93 |
+| visiting | 12 (e.g. Duxbury, Goré, Saltzburg, Cooper, Craver, Barry Cushman) | 6 |
+| other_discipline | 18 (e.g. Cornell, Halliday, Worrall, Gies, Simmons, Vaidhyanathan) | 11 |
+
+- **2016 → 2017 is not a drop in faculty:** counting resident only, 5 left (Lowe, Ford, Sayler, Balnave, White) and 2 joined (Shin, Matthew), in line with later years. The 22 who "left" on all rows were mostly the visiting and other-discipline listings.
+- No 2015–16 visiting or other-discipline person appears on a later resident roster.
+- Of the 14 profiles not archived in 2016, 6 are visiting or other-discipline (Duxbury, Goré, Saltzburg, Cornell, Halliday, Worrall) and 8 are resident (Buck, Choi, Cohen, Leslie, McShane, Mitchell, Ware, Woolhandler).
+- Not yet used by `match_web_ureg.py`, which still finds visiting/other-school people from titles; it could read `scope` instead.
+
 ---
 
 ## 6. Decisions log
@@ -664,6 +687,7 @@ The plan in §4 asks for profiles from two schools; this run is Law only. Repeat
 | 29 | Person key = any shared normalized name, computing ID, profile number or ORCID | One person can change name form, URL slug or profile number between years (Sánchez León, Oliar, Ryan); any one shared ID links them. Cases with more than one computing ID or name are flagged in `review_note` |
 | 30 | `roster_additions`: add a person missing from an archived roster only when confirmed by hand, and only from a profile capture inside the normal window | Rosters can drop people for site reasons (Szeptycki 2023). The row records the roster page that does list them and says "manual addition" in `method`. Unconfirmed gaps (McShane 2022) stay gaps |
 | 31 | Education (degrees) is its own column, not part of `bio` | The Drupal 7 bio container includes the degree list; the other templates keep it separate. Degrees are useful data on their own, and a bio should be only the narrative text (step 8, §5.13) |
+| 32 | `scope` from the roster: section headings in 2015–16, the roster's own definition in other years; `resident` is the comparable series | Rosters before 2017 also list visiting and other-discipline faculty; the later rosters are resident only. Tagging, not dropping, keeps both views (§5.14) |
 
 ---
 

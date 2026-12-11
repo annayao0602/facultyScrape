@@ -1,3 +1,12 @@
 web_year,ureg_year,school,web_people,ureg_people,both,web_only,ureg_only,review rows (web + ureg side),web_in_ureg,web_law_faculty_in_ureg,ureg all listed: n,ureg all listed: on web,ureg all listed: share on web,ureg core_suggested=yes: n,ureg core_suggested=yes: on web,ureg core_suggested=yes: share on web,ureg regular faculty: n,ureg regular faculty: on web,ureg regular faculty: share on web,match methods
 2006_directory,2006,Law,78,160,65,13,95,0,83.3%,83.3%,160,65,40.6%,140,64,45.7%,70,64,91.4%,exact 53; relaxed 9; manual 3
+2006,2006,Law,122,160,79,43,81,0,64.8%,79.0%,160,79,49.4%,140,79,56.4%,70,66,94.3%,exact 61; relaxed 13; manual 5
+2007,2007,Law,121,100,76,45,24,0,62.8%,76.8%,100,76,76.0%,76,76,100.0%,75,75,100.0%,exact 63; relaxed 12; manual 1
+2008,2008,Law,128,104,76,52,28,0,59.4%,65.5%,104,76,73.1%,77,76,98.7%,76,75,98.7%,exact 63; relaxed 12; manual 1
+2009,2009,Law,127,101,89,38,12,0,70.1%,78.8%,101,89,88.1%,89,89,100.0%,86,86,100.0%,exact 74; relaxed 14; manual 1
+2010,2010,Law,117,106,88,29,18,0,75.2%,93.6%,106,88,83.0%,93,88,94.6%,90,85,94.4%,exact 73; relaxed 14; manual 1
+2011,2011,Law,117,103,92,25,11,0,78.6%,83.6%,103,92,89.3%,92,92,100.0%,90,90,100.0%,exact 75; relaxed 16; manual 1
+2012,2012,Law,109,104,85,24,19,0,78.0%,91.4%,104,85,81.7%,91,85,93.4%,86,83,96.5%,exact 71; relaxed 13; manual 1
+2013,2013,Law,119,100,85,34,15,0,71.4%,91.4%,100,85,85.0%,88,85,96.6%,85,84,98.8%,exact 72; relaxed 12; manual 1
+2014,2014,Law,113,104,86,27,18,0,76.1%,88.7%,104,86,82.7%,92,86,93.5%,89,85,95.5%,exact 70; relaxed 15; manual 1
 2015,2015,Law,121,102,87,34,15,0,71.9%,92.6%,102,87,85.3%,90,87,96.7%,87,85,97.7%,exact 74; relaxed 12; manual 1

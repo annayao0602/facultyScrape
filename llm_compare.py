@@ -14,7 +14,14 @@ Step 8: Python extractors vs. an LLM on the same archived profile pages (Law pil
 Gold standard: where Python and the LLM agree, both are counted correct (spot-check some of these);
 where they disagree, you decide by hand in adjudicate.csv: python / llm / both / neither.
 
+Rounds (--round, before the subcommand; each has its own folder, sample and answers):
+  main         (default) 2005-06 directory and 2015-2025: Lotus Notes card, 2015-16 sidebar, Drupal 7, current
+               -> wayback_law/llm_compare/
+  fhp_2006_14  2006-2014 Lotus Notes faculty home pages: table layout (2006; 2007-11) and sidebar layout
+               (2011-14); also scores education -> wayback_law/llm_compare/fhp_2006_14/
+
 Usage:
+  python llm_compare.py --round fhp_2006_14 sample      # same subcommands for any round
   python llm_compare.py sample
   python llm_compare.py run --dry-run       # size and cost estimate, no API calls
   python llm_compare.py run                 # needs `pip install anthropic` and credentials
@@ -52,7 +59,8 @@ FORCED = [(2025, "Josh Bowers"), (2025, "Xiao Wang")]
 
 FIELDS = ["name", "rank", "bio", "research_interests", "keywords", "dept_address",
           "office_number", "orcid", "google_scholar", "ssrn"]
-LIST_FIELDS = {"rank", "research_interests", "keywords"}   # Python joins these with " | "
+LIST_FIELDS = {"rank", "research_interests", "keywords", "education"}   # Python joins these with " | "
+ROUND = "main"
 MISSING = {w.NOT_PRESENT, w.NOT_ARCHIVED, w.NA, ""}
 
 SYSTEM = """You extract data from one archived faculty profile page from a university law school website.
@@ -72,17 +80,54 @@ Fill every field of the JSON schema from what the page shows:
 - orcid, google_scholar, ssrn: the full URL or ID only if a link or ID appears on the page.
 
 Use null for anything the page doesn't show. Never infer, guess, or use outside knowledge."""
+EDUCATION_RULE = """- education: the person's degrees, one per list item, exactly as written
+  (e.g. ["J.D., Harvard Law School, 1991", "B.A., Yale University, 1987"]). Not degrees mentioned in the bio.
+"""
+
+def make_schema(fields):
+    return {"type": "object",
+            "properties": {f: (_list_or_null if f in LIST_FIELDS else _str_or_null) for f in fields},
+            "required": fields, "additionalProperties": False}
+
 
 _s = {"type": "string"}
 _n = {"type": "null"}
 _str_or_null = {"anyOf": [_s, _n]}
 _list_or_null = {"anyOf": [{"type": "array", "items": _s}, _n]}
-SCHEMA = {
-    "type": "object",
-    "properties": {f: (_list_or_null if f in LIST_FIELDS else _str_or_null) for f in FIELDS},
-    "required": FIELDS,
-    "additionalProperties": False,
+SCHEMA = make_schema(FIELDS)
+
+
+def template_fhp(year, cache_file):
+    """2006-2014 Lotus Notes faculty pages (see law_fhp_auto in the scraper)."""
+    if w.soup_of(cache_file).select_one("div.faculty_body"):
+        return "fhp_sidebar_2011_14"
+    return "fhp_table_2006" if year == 2006 else "fhp_table_2007_11"
+
+
+ROUNDS = {
+    "fhp_2006_14": {
+        "OUT": Path("wayback_law/llm_compare/fhp_2006_14"),
+        "YEARS": list(range(2006, 2015)),
+        "QUOTA": {"fhp_table_2006": 6, "fhp_table_2007_11": 14, "fhp_sidebar_2011_14": 10},
+        # PrFHPbW view (2006); 2011 sidebar_left variant; Verdier (body div closes before the bio)
+        "FORCED": [(2006, "Margo A. Bagley"), (2011, "Kerry Abrams"), (2011, "Pierre-Hugues Verdier")],
+        "FIELDS": FIELDS + ["education"],
+        "template_of": template_fhp,
+    },
 }
+
+
+def use_round(name):
+    """Switch the module settings to another comparison round (see the docstring)."""
+    global ROUND, OUT, YEARS, QUOTA, FORCED, FIELDS, SCHEMA, SYSTEM, template_of
+    if name == "main":
+        return
+    r = ROUNDS[name]
+    ROUND, OUT, YEARS, QUOTA, FORCED, FIELDS = name, r["OUT"], r["YEARS"], r["QUOTA"], r["FORCED"], r["FIELDS"]
+    template_of = r["template_of"]
+    SCHEMA = make_schema(FIELDS)
+    if "education" in FIELDS:
+        SYSTEM = SYSTEM.replace("- dept_address:", EDUCATION_RULE + "- dept_address:")
 
 
 # ----------------------------------------------------------------------------
@@ -124,9 +169,10 @@ def sample():
 
     for y, n in FORCED:
         take(next(r for r in rows if int(r["year"]) == y and r["name"] == n))
-    # one 2023 profile captured on the old template (the switch year)
-    d7_2023 = [r for r in rows if r["year"] == "2023" and r["template"] == "drupal7"]
-    take(rng.choice(d7_2023))
+    if ROUND == "main":
+        # one 2023 profile captured on the old template (the switch year)
+        d7_2023 = [r for r in rows if r["year"] == "2023" and r["template"] == "drupal7"]
+        take(rng.choice(d7_2023))
 
     for tmpl, n in QUOTA.items():
         pool = [r for r in rows if r["template"] == tmpl]
@@ -250,10 +296,10 @@ that `pages/` matches `clean_page()`. You don't need them to do the task.
 ## Output format
 One line per page, in a file named `answers.jsonl` (JSON Lines), 30 lines in all:
 
-    {{"id": "s01", "extracted": {{ ...the 10 fields... }}}}
+    {{"id": "s01", "extracted": {{ ...the {nfields} fields... }}}}
 
-`extracted` must match this JSON schema exactly: all 10 keys present, `null` when the page doesn't
-show the field, lists for rank / research_interests / keywords:
+`extracted` must match this JSON schema exactly: all {nfields} keys present, `null` when the page doesn't
+show the field, lists for {lists}:
 
 ```json
 {schema}
@@ -271,7 +317,8 @@ def export():
     samples = load_sample()
     zpath = OUT / "llm_inputs.zip"
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("INSTRUCTIONS.md", CHAT_INSTRUCTIONS.format(system=SYSTEM, schema=json.dumps(SCHEMA, indent=2)))
+        z.writestr("INSTRUCTIONS.md", CHAT_INSTRUCTIONS.format(system=SYSTEM, schema=json.dumps(SCHEMA, indent=2), nfields=len(FIELDS),
+                                                             lists=" / ".join(f for f in FIELDS if f in LIST_FIELDS)))
         z.writestr("schema.json", json.dumps(SCHEMA, indent=2))
         z.write(OUT / "sample.csv", "sample.csv")
         for s in samples:
@@ -452,6 +499,8 @@ def score():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--round", default="main", choices=["main", *ROUNDS],
+                    help="which comparison (default main); each round has its own folder")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("sample")
     r = sub.add_parser("run")
@@ -465,6 +514,7 @@ def main():
     i.add_argument("--overwrite", action="store_true", help="replace answers already saved")
     sub.add_parser("score")
     a = ap.parse_args()
+    use_round(a.round)
     if a.cmd == "sample":
         sample()
     elif a.cmd == "run":

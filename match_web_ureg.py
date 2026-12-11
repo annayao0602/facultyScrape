@@ -378,13 +378,13 @@ def summarize(rows):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pair", action="append",
-                    help="WEBSOURCE:UREGYEAR (repeatable), e.g. 2015:2015. Default 2006_directory:2006 2015:2015")
+                    help="WEBSOURCE:UREGYEAR (repeatable), e.g. 2015:2015. Default: 2006_directory:2006 and 2006:2006 … 2015:2015")
     ap.add_argument("--school", default="Law")
     ap.add_argument("--review-threshold", type=float, default=0.80,
                     help="surname similarity (difflib ratio) at or above which a pair with agreeing first "
                          "names is queued for review (default 0.80). Fuzzy pairs are never accepted automatically.")
     args = ap.parse_args()
-    pairs = [(p.split(":")[0], int(p.split(":")[1])) for p in (args.pair or ["2006_directory:2006", "2015:2015"])]
+    pairs = [(p.split(":")[0], int(p.split(":")[1])) for p in (args.pair or ["2006_directory:2006", *(f"{y}:{y}" for y in range(2006, 2016))])]
 
     ureg_all = read_csv(UREG)
     decisions = load_decisions()

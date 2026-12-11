@@ -26,7 +26,7 @@ A dataset of all UVA faculty by school/department by year (2000–present), plus
 ### Immediate next step
 **Law website data so far:** 2005 and 2015–2025 are fetched and parsed (12 years, 1,184 person-years). 2005 and 2015 are matched to the ureg: 91% (2006) and 98% (2015) of ureg regular faculty are found on the website (§5.9). The site moved from Lotus Notes to Drupal 7 between Aug 2016 and Aug 2017, and to the current Drupal template between Jun and Sep 2023 (§5.10–5.12).
 
-**Now:** task 3: the 2006–2014 fetch is running (`resident.htm` + profiles; §5.15 for the roster fixes). Task 4: the combined table `build_law_panel.py` is built on the current data (2,264 person-years, 316 people; §5.16) and is rerun after task 3. The old web "2005" data is now the 2006 directory source (decision #33).
+**Now:** Law website 2006–2025 is fetched, parsed and matched (§5.17); the combined table has 2,566 person-years and 381 people for 2005–2025 (§5.16). Next: the LLM spot-check of the 2006–2014 templates (the hybrid check), then the §9 inclusion decisions. The old web "2005" data is the 2006 directory source (decision #33).
 
 Always **parse all years in one command** (`people.csv` and `changelog.csv` are rebuilt from the years passed). Other candidates afterwards: step 5a (2005 bios), step 6 (`fhpmediasub` keywords), step 8 (Python vs. LLM).
 
@@ -702,6 +702,50 @@ One row per person per academic year, 2005–2025, from the Registrar (2005–20
 
 **Open:** `ever_resident` and the 2006 directory's 78 "resident" include Henderson (emeritus) and Olson (librarian). Inclusion stays a §9 filtering decision.
 
+### 5.17 Law 2006–2014: fetch, templates, parse, match (2026-12-11; task 3)
+**Fetch.** `resident.htm` for each year (captures within 120 days of Aug 15) and every linked profile. The run stopped once on Wayback 503 errors in 2012. Retries now back off for up to ~10 minutes (`make_session`), and the rerun resumed from the cache.
+
+| Year | Roster capture | Profiles linked | Archived | Rows parsed | Resident / visiting / other |
+|---|---|---|---|---|---|
+| 2006 | 20060820 | 122 | 122 | 122 | 76 / 37 / 9 |
+| 2007 | 20070824 | 122 | 120 | 121 | 77 / 35 / 9 |
+| 2008 | 20080915 | 131 | 89 | 128 | 83 / 30 / 15 |
+| 2009 | 20090819 | 131 | 69 | 127 | 87 / 24 / 16 |
+| 2010 | 20100531 | 121 | 104 | 117 | 86 / 17 / 14 |
+| 2011 | 20110903 | 121 | 49 | 117 | 90 / 16 / 11 |
+| 2012 | 20120902 | 112 | 100 | 109 | 86 / 12 / 11 |
+| 2013 | 20130819 | 120 | 116 | 119 | 86 / 17 / 16 |
+| 2014 | 20140923 | 114 | 94 | 113 | 88 / 10 / 15 |
+
+Every roster was archived, so every person-year has name, scope and link. Profile coverage is thin in 2008, 2009 and 2011: those rows have `bio` etc. = `not_archived` (time windows unchanged, decision #28).
+
+**Profile templates (fingerprinted from the cache).** FHPbI and PrFHPbW pages share the template of their era.
+
+| Template | Captures | Marks | Extractor |
+|---|---|---|---|
+| Table | 2006 – 2011 | `div.content` two-cell table; left cell labels (E-Mail, Phone, Office, Fax, Secretary/Assistant, Subjects), right cell name, titles, degrees, bio between dividers. Name in `<font size=5>` (2006–07), `span.facultyhed` (2008), `span.titlepage` (2009–10); divider an image (2006) then `div.line` | `law_fhp_table` (new) |
+| Sidebar | 2011 – 2016 | `div.faculty_body`; contact block in `div.sidebar_left` (2011) or `div.fac_sidebar` (2012+) | `law_fhp_2015` (now also reads the 2011 sidebar) |
+
+`law_fhp_auto` picks per page (2011–12 captures can be either). The bio-rebuilding code is now one helper (`bio_after`) for both. 2015 and 2016 output is unchanged (checked field by field). Extracted from archived profiles: name, rank and bio 100%, education 97–100%, office 85–97%, subjects 60–80% (some pages list none). Odd pages: one 2008 capture is a "page not found" redirect (FHPbI/A481), and one 2011 page (Verdier) closes the body div before the bio (handled).
+
+**Roster notes.**
+- 2009 adds a "Short-Course Faculty" section (21 people), mapped to `visiting` (decision #36).
+- The 2009 roster links Timothy J. McEvoy to David A. Martin's profile (FHPbI/1187875; not archived that year, so no wrong data). The panel ignores such shared IDs (decision #37).
+- Some PrFHPbW links use nicknames (`tmcevoy`, `sprakash`, `ggeis`, `rhynes`); the panel treats them as `other_slugs`, not computing IDs.
+
+**Match to the Registrar** (`match_web_ureg.py --pair 2006:2006 … --pair 2015:2015`, plus the 2006 directory):
+
+| Web | 2006 dir | 2006 | 2007 | 2008 | 2009 | 2010 | 2011 | 2012 | 2013 | 2014 | 2015 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Both | 65 | 79 | 76 | 76 | 89 | 88 | 92 | 85 | 85 | 86 | 87 |
+| Ureg regular faculty on web | 91% | 94% | 100% | 99% | 100% | 94% | 100% | 97% | 99% | 96% | 98% |
+
+15 review pairs were decided in `match_decisions.csv`: Abrams (Kerry/Karen, 9 years), Riley and Sayler (confirmed by the user); Lord Gordon Slynn and Tuzmukhamedov/Tuzmukhamedor (a Registrar misspelling) as matches; Jim/Kevin Donovan and James E./Karoline Ryan as no match. The last four were decided by Claude and are marked "check" in `note`.
+
+**Panel** (rebuilt): 2,566 person-years, 381 people. 16 people have new review notes, all name variants of one person (e.g. Sarah Stewart / Sarah Stewart Ware, Zahr S. Stauffer / Zahr Said, Roger Hood / "Roger Hood, CBE, QC, DCL, FBA"); one new first + last name link (George Triantis, Registrar 2005–06, website 2008).
+
+**LLM spot-check (in progress, 2026-12-11).** `llm_compare.py --round fhp_2006_14` has its own folder (`wayback_law/llm_compare/fhp_2006_14/`), years 2006–2014, and also scores `education` (11 fields). The sample has 30 profiles (seed 8): 6 table 2006, 14 table 2007–11, 10 sidebar 2011–14. It always includes Bagley 2006 (PrFHPbW view), Abrams 2011 (`sidebar_left` variant) and Verdier 2011 (bio outside the body div). The main round's sample is reproduced unchanged. Next: upload `llm_inputs.zip` to the chat, then `import` and `score`, and adjudicate.
+
 ---
 
 ## 6. Decisions log
@@ -742,6 +786,8 @@ One row per person per academic year, 2005–2025, from the Registrar (2005–20
 | 32 | `scope` from the roster: section headings in 2015–16, the roster's own definition in other years; `resident` is the comparable series | Rosters before 2017 also list visiting and other-discipline faculty; the later rosters are resident only. Tagging, not dropping, keeps both views (§5.14) |
 | 33 | The web "2005" data is a **2006** source: `faculty_2006_directory.csv`, year 2006. Website 2005 is empty (Registrar only). The 2006 roster is `resident.htm` (`faculty_2006.csv`) | Nothing was archived in 2005; the directory was captured 20060829 and lists the same 76 resident faculty as the 2006 roster (§5.15). It is kept as a second 2006 source for its office numbers. The scraper still selects it with `--year 2005` (its cache and manifest) |
 | 34 | Combined table keeps both ranks in overlap years (`ureg_rank`, `web_rank`) | The Registrar rank is the official category; the website title is more detailed and current |
+| 36 | 2009's "Short-Course Faculty" roster section is scope `visiting` (`scope_source` keeps the heading) | Short-course teachers are visitors; other years list them under "Visiting Faculty" (§5.17) |
+| 37 | Panel ignores a website ID that one source-year gives to two different names | A roster linking error (2009: Martin and McEvoy both link FHPbI/1187875) would otherwise merge two people (§5.17) |
 | 35 | Panel links the same first + last name across records when middle names are compatible (one missing, or same initials) and the two never share a source-year; each such link is noted for review | The Registrar adds and drops middle initials between years (Michael Gilbert 2009–11, Michael D. Gilbert 2012–15), which split 6 people. Requiring no same-year overlap keeps two concurrent people with one name apart (§5.16) |
 
 ---
@@ -780,8 +826,8 @@ Every empty cell carries a status or missingness code.
 | `wayback_law/cache/` | Raw archived pages | 1,203 pages, 113 MB (gitignored) |
 | `match_web_ureg.py` | Website ↔ ureg matcher (§5.9) | Done; 4 review pairs provisionally accepted |
 | `llm_compare.py`, `wayback_law/llm_compare/` | Python vs. LLM comparison (§5.13); `round1_original_python/`, `round2_fixed_python/` hold the two scorings: `sample` / `run` or `export` + `import` / `score`; `sample.csv`, `llm_inputs.zip` (upload bundle, gitignored), `out/*.json` (paid answers, keep), `compare.csv`, `adjudicate.csv` (hand decisions, keep), `summary.csv` | Done for Law (chat run, 2026-12-08) |
-| `wayback_law/match/match_*.csv`, `match_summary.csv`, `match_decisions.csv` | matcher outputs; decisions file is hand-edited | Law 2006 directory and 2015 |
-| `build_law_panel.py`, `wayback_law/panel/` | Combined person-year table (§5.16): `law_person_year.csv`, `law_people.csv` (IDs, years, review notes), `panel_counts.csv` | Built on 2005–2025 current data; rerun after task 3 |
+| `wayback_law/match/match_*.csv`, `match_summary.csv`, `match_decisions.csv` | matcher outputs; decisions file is hand-edited | Law 2006 directory and 2006–2015 |
+| `build_law_panel.py`, `wayback_law/panel/` | Combined person-year table (§5.16): `law_person_year.csv`, `law_people.csv` (IDs, years, review notes), `panel_counts.csv` | Built on all Law years 2005–2025 (2026-12-11) |
 | `.gitignore` | Ignores HTML, caches, `__pycache__`, `.DS_Store` | Added 2026-11-19 |
 
 ---

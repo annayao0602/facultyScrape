@@ -25,9 +25,9 @@ Requirements: Python 3, `requests`, `beautifulsoup4`, `lxml`. The matcher uses o
 | `ureg_layout_a_parser.py` | Parses saved Registrar pages into rosters. It handles all three page layouts (A 2005–09, B 2010, C 2011–15), despite the name. Run once per folder: `--folder ureg_pages --prefix layout_a`, and likewise for `_b` and `_c` |
 | `combine_ureg_rosters.py` | Merges the three layout rosters into one 2005–2015 table and adds the `core_suggested` flag |
 | `wayback_law_scraper.py` | Wayback Machine pipeline for Law (`discover`, `fetch`, `inspect`, `parse`, `llm-prep`). Per-year settings, including roster URL and profile extractor, are in `CONFIG`. Set your contact in `USER_AGENT` before fetching |
-| `match_web_ureg.py` | Matches website rosters to Registrar rosters (Law: 2006 directory → ureg 2006, web 2015 → ureg 2015). Labels everyone `both` / `web_only` / `ureg_only` with a reason |
+| `match_web_ureg.py` | Matches website rosters to Registrar rosters (Law: each web year 2006–2015, and the 2006 directory, → the same ureg year). Labels everyone `both` / `web_only` / `ureg_only` with a reason |
 | `build_law_panel.py` | Combined Law person-year table, 2005–2025: links Registrar and website records by name, computing ID, profile number, ORCID and the matcher's pairs; writes `wayback_law/panel/` |
-| `llm_compare.py` | Step 8: Python extractors vs. Claude on 30 sampled Law profiles (`sample`; then either `run` — paid API calls, needs `pip install anthropic` and `ant auth login` or `ANTHROPIC_API_KEY` — or `export` / `import` to do it in a Claude chat; `score`) |
+| `llm_compare.py` | Step 8: Python extractors vs. Claude on 30 sampled Law profiles; `--round fhp_2006_14` is a second comparison for the 2006–2014 pages, in its own folder (`sample`; then either `run` — paid API calls, needs `pip install anthropic` and `ant auth login` or `ANTHROPIC_API_KEY` — or `export` / `import` to do it in a Claude chat; `score`) |
 
 ## Data folders
 
@@ -49,7 +49,7 @@ Four of them have no faculty section and produce no rows: `ureg_c9_e530`, `ureg_
 ### `wayback_law/`: Law website data
 | File | Contents |
 |---|---|
-| `faculty_<year>.csv` (2006_directory, 2015–2025; 2006–2014 after task 3) | **Main website output:** one row per person per year (name, rank, scope, bio, keywords, education, office, identifiers, snapshot provenance, missingness codes) |
+| `faculty_<year>.csv` (2006–2025, plus `faculty_2006_directory.csv`) | **Main website output:** one row per person per year (name, rank, scope, bio, keywords, education, office, identifiers, snapshot provenance, missingness codes) |
 | `people.csv` | Draft person table: rows linked by name, computing ID, profile number or ORCID; `review_note` flags cases to check |
 | `changelog.csv` | Roster URL, snapshot date and coverage per year |
 | `panel/law_person_year.csv` | **Combined Law table:** one row per person-year, 2005–2025, with Registrar fields (`ureg_*`), website fields, `ureg_status` / `web_status` and `sources` |
@@ -72,9 +72,8 @@ python ureg_layout_a_parser.py --folder ureg_pages_b --prefix layout_b
 python ureg_layout_a_parser.py --folder ureg_pages_c --prefix layout_c
 python combine_ureg_rosters.py
 # reads the cache, no network; --year 2005 writes faculty_2006_directory.csv (decision #33)
-python wayback_law_scraper.py parse --year 2005 --year 2015 --year 2016 --year 2017 --year 2018 --year 2019 \
-    --year 2020 --year 2021 --year 2022 --year 2023 --year 2024 --year 2025
-python match_web_ureg.py
+python wayback_law_scraper.py parse $(for y in $(seq 2005 2025); do printf -- "--year %s " $y; done)
+python match_web_ureg.py          # default: the 2006 directory and every web year 2006–2015 vs. the same ureg year
 python build_law_panel.py
 ```
 

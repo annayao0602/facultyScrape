@@ -126,11 +126,14 @@ for _y in range(2006, 2015):
     # 2006 also links 29 people through a second view keyed by computing ID (PrFHPbW/tjh9j = Heytens): mostly
     # new hires and general faculty. That view is likely a different page template; check after fetch.
     CONFIG[_y]["profile_regex"] = r"/lawweb/[Ff]aculty\.nsf/(?:FHPbI/[0-9A-Fa-f]+|PrFHPbW/[A-Za-z0-9]+)$"
-    CONFIG[_y]["extractor"] = "law_fhp_2015"     # placeholder: 2015 template only; verify after fetch
+    # profile templates (fingerprinted after the fetch): table layout 2006 - early 2012 (2006 dividers are
+    # images, 2007+ div.line), sidebar layout (= 2015) from Feb 2012; PrFHPbW pages use the same layouts
+    CONFIG[_y]["extractor"] = "law_fhp_auto"
 
 for _y in (*range(2006, 2015), 2015, 2016):
     CONFIG[_y]["roster_sections"] = {"tag": "h3", "map": {
         "Resident Faculty": "resident", "Visiting Faculty": "visiting",
+        "Short-Course Faculty": "visiting",       # 2009 only lists them separately; scope_source keeps the heading
         "University Faculty From Other Disciplines": "other_discipline"}}
 
 # 2019 and 2022: Drupal 7 site (older template than 2025). The Resident filter page
@@ -632,11 +635,84 @@ def law_notes_directory_card(soup):
             "_home_page": fhp["href"] if fhp else ""}
 
 
+def bio_after(sep):
+    """Lotus Notes faculty pages: the bio is the run of inline pieces (<font>, <i>, <a>, text) after the
+    last divider; paragraphs are blank pieces, <br> or block tags. Join the inline pieces as written,
+    then split on paragraph breaks."""
+    buf = []
+    for s in sep.next_siblings:
+        name = getattr(s, "name", None)
+        if name == "br":
+            buf.append("\n\n")
+        elif name in ("p", "div", "ul", "ol", "li", "table", "h1", "h2", "h3", "h4"):
+            buf.append("\n\n" + s.get_text(" ") + "\n\n")
+        else:
+            buf.append(s.get_text("") if name else str(s))
+    return "\n".join(p for p in (_norm(x) for x in re.split(r"\n\s*\n", "".join(buf))) if p)
+
+
+def law_fhp_table(soup):
+    """Law 2006 - early 2012 faculty home page (FHPbI and PrFHPbW views alike). div.content holds a two-cell
+    table. Left cell: photo, then bold labels E-Mail: / Phone: / Office: / Secretary/Assistant: / Subjects:
+    each followed by its value. Right cell: name (<font size=5>), divider, bold title block, italic degree
+    lines, divider, bio. The divider is an <img src=line_faculty.gif> in 2006 and a div.line from 2007. The name is a
+    <font size=5> until ~2008, then span.titlepage; later left cells add a nested table, Fax and C.V. links."""
+    content = soup.select_one("div.content") or soup
+    def name_el(td):
+        return (td.find("font", size="5") or td.find("span", class_="facultyhed")    # 2006-07 / 2008
+                or td.find("span", class_="titlepage"))                                # 2009-10
+    right = next((td for td in content.find_all("td") if td.get("rowspan") and name_el(td)), None) \
+        or next((td for td in content.find_all("td") if name_el(td)), None)
+    left = right.find_previous_sibling("td") if right else None
+    if not right:
+        return {"name": "", "rank": "", "office_number": "", "bio": "", "research_interests": "",
+                "keywords": "", "education": "", "_address": ""}
+    seps = [e for e in right.find_all(["div", "img"])
+            if (e.name == "div" and "line" in (e.get("class") or []))
+            or (e.name == "img" and "line_faculty" in (e.get("src") or ""))]
+    # labels in the left cell: the text after each bold "Label:" up to the next label
+    fields, cur = {}, None
+    for line in (left.get_text("\n") if left else "").split("\n"):
+        line = _norm(line)
+        m = re.match(r"^(E-Mail|Phone|Fax|Office|Secretary/Assistant|Subjects|Assistant):\s*(.*)$", line, re.I)
+        if m:
+            cur = m.group(1).lower()
+            fields[cur] = [m.group(2)] if m.group(2) else []
+        elif cur and line:
+            fields[cur].append(line)
+    subjects = [re.sub(r"^(?:and|or)\s+", "", k.strip()) for s in fields.get("subjects", [])
+                for k in re.split(r",\s*(?![^()]*\))", s.rstrip(". "))]
+    rank, education, bio = "", [], ""
+    if seps:
+        b = seps[0].find_next("b")
+        rank = " | ".join(title_lines(b)) if b and right in b.parents else ""
+        if len(seps) >= 2:
+            education = [_norm(i.get_text(" ")) for i in seps[-1].find_all_previous("i")
+                         if right in i.parents and i.find_previous(lambda t: t is seps[0]) and _norm(i.get_text(" "))]
+            education.reverse()
+            bio = bio_after(seps[-1])
+    m = ADDRESS_RE.search(_norm(soup.get_text(" ")))
+    return {"name": _norm(name_el(right).get_text(" ")),
+            "rank": rank, "office_number": " ".join(fields.get("office", [])),
+            "bio": bio, "research_interests": "",
+            "keywords": " | ".join(k for k in subjects if k),
+            "education": " | ".join(education), "_address": m.group(1) if m else ""}
+
+
+def law_fhp_auto(soup):
+    """Lotus Notes years 2006-2014: the sidebar template (law_fhp_2015) replaced the table template
+    (law_fhp_table) during 2011 (contact block in div.sidebar_left in 2011, div.fac_sidebar from 2012), so 2011-12
+    captures can be either. Pick per page by the body div."""
+    return law_fhp_2015(soup) if soup.select_one("div.faculty_body") else law_fhp_table(soup)
+
+
 def law_fhp_2015(soup):
     """Law 2015 faculty home page. Sidebar (div.fac_sidebar) has span.sectionhead groups
     CONTACT / ASSISTANT / SUBJECTS with span.newsspaced values; body (div.faculty_body) has
     span.titlepage name, a bold title block, italic degree lines, then the bio after the last div.line."""
-    side, body = soup.select_one("div.fac_sidebar"), soup.select_one("div.faculty_body")
+    head = soup.find(class_="sectionhead")                    # 2011: the CONTACT block is in div.sidebar_left
+    side = soup.select_one("div.fac_sidebar") or (head.find_parent("div") if head else None)
+    body = soup.select_one("div.faculty_body")
     sec, cur = {}, None
     for el in (side.find_all("span") if side else []):
         cls = el.get("class") or []
@@ -651,23 +727,16 @@ def law_fhp_2015(soup):
     if body:
         lines = body.find_all("div", class_="line")
         if len(lines) >= 2:
-            # the bio is a run of inline pieces (<font>, <i>, <a>, text); paragraphs are blank pieces,
-            # <br> or block tags. Join the inline pieces as written, then split on paragraph breaks.
-            buf = []
-            for s in lines[-1].next_siblings:
-                name = getattr(s, "name", None)
-                if name == "br":
-                    buf.append("\n\n")
-                elif name in ("p", "div", "ul", "ol", "li", "table", "h1", "h2", "h3", "h4"):
-                    buf.append("\n\n" + s.get_text(" ") + "\n\n")
-                else:
-                    buf.append(s.get_text("") if name else str(s))
-            bio = "\n".join(p for p in (_norm(x) for x in re.split(r"\n\s*\n", "".join(buf))) if p)
+            bio = bio_after(lines[-1])
             # degree lines are the italic lines before the bio ("J.D., Harvard Law School, 1991"; other-school
             # faculty often give no year). Italic publication titles come later, inside the bio.
             for i in lines[-1].find_all_previous("i"):
                 if body in i.parents and _norm(i.get_text(" ")):
                     education.insert(0, _norm(i.get_text(" ")))
+        elif body.find("div", class_="line_faculty"):
+            # one 2011 variant: div.line_faculty divider, and the body div closes before the bio
+            bio = bio_after(body)
+            education = [_norm(i.get_text(" ")) for i in body.find_all("i") if _norm(i.get_text(" "))]
     # SUBJECTS is one comma-separated sentence ("Tax policy, tax shelters, federal taxation."): make it a list
     # (commas inside parentheses don't split; a list's final "and"/"or" is dropped)
     subjects = [re.sub(r"^(?:and|or)\s+", "", k.strip()) for s in sec.get("SUBJECTS", [])
@@ -754,7 +823,7 @@ def law_drupal_auto(soup):
 
 EXTRACTORS = {"law_notes_directory_card": law_notes_directory_card, "law_fhp_2015": law_fhp_2015,
               "law_drupal7_2019": law_drupal7_2019, "law_drupal_2025": law_drupal_2025,
-              "law_drupal_auto": law_drupal_auto}
+              "law_drupal_auto": law_drupal_auto, "law_fhp_table": law_fhp_table, "law_fhp_auto": law_fhp_auto}
 
 
 def parse_profile(cfg, year, soup):

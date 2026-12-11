@@ -87,9 +87,10 @@ def web_ids(link):
         i = m.group(1)
         # 7-digit decimal IDs (2010s) are the same numbers the Drupal site kept; 4-character hex IDs are older
         keys.append(("num:" if len(i) >= 6 and i.isdigit() else "fhp:") + i.lower())
-    m = re.search(r"/PrFHPbW/([A-Za-z0-9]+)$", link)                     # 2006 view keyed by computing ID
-    if m:
-        keys.append("cid:" + m.group(1).lower())
+    m = re.search(r"/PrFHPbW/([A-Za-z0-9]+)$", link)                     # 2006-09 view keyed by computing ID
+    if m:                                                                 # or a nickname (tmcevoy, sprakash)
+        slug = m.group(1).lower()
+        keys.append(("cid:" if CID_RE.match(slug) else "slug:") + slug)
     if re.search(r"law\.virginia\.edu/wang$", link):
         keys.append("cid:xw3b")                                          # Xiao Wang's custom page (2024-25)
     return keys
@@ -156,12 +157,20 @@ class UnionFind:
 def link(recs, pairs):
     uf = UnionFind()
     by_src_name = {}
+    # a website ID that one source-year gives to two different names is a roster error (2009 links both
+    # David A. Martin and Timothy J. McEvoy to FHPbI/1187875): don't link on it in that source-year
+    ids_named = defaultdict(set)
+    for r in recs:
+        if r["src"] in ("web", "dir"):
+            for k in web_ids(r["row"].get("website_link")):
+                ids_named[(r["src"], r["year"], k)].add(name_key(r["name"]))
+    ambiguous = {k for k, names in ids_named.items() if len(names) > 1}
     for i, r in enumerate(recs):
         node = ("rec", i)
         uf.find(node)
         keys = ["name:" + name_key(r["name"])]
         if r["src"] in ("web", "dir"):
-            keys += web_ids(r["row"].get("website_link"))
+            keys += [k for k in web_ids(r["row"].get("website_link")) if (r["src"], r["year"], k) not in ambiguous]
             o = r["row"].get("orcid", "")
             if o not in MISSING:
                 keys.append("orcid:" + o)

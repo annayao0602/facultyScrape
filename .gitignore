@@ -12,3 +12,4 @@ __pycache__/
 
 # Upload bundle for the chat-based LLM comparison (rebuilt by `python llm_compare.py export`)
 wayback_law/llm_compare/llm_inputs.zip
+wayback_law/llm_compare/fhp_2006_14/llm_inputs.zip

@@ -26,7 +26,7 @@ A dataset of all UVA faculty by school/department by year (2000–present), plus
 ### Immediate next step
 **Law website data so far:** 2005 and 2015–2025 are fetched and parsed (12 years, 1,184 person-years). 2005 and 2015 are matched to the ureg: 91% (2006) and 98% (2015) of ureg regular faculty are found on the website (§5.9). The site moved from Lotus Notes to Drupal 7 between Aug 2016 and Aug 2017, and to the current Drupal template between Jun and Sep 2023 (§5.10–5.12).
 
-**Now:** step 8 is done for Law (§5.13), and every row has a `scope` tag (§5.14); filter to `scope = resident` for a series comparable across 2005–2025. Next for Law: the combined Registrar + website person-year table, and whether to scrape 2006–2014 from the website.
+**Now:** task 3: the 2006–2014 fetch is running (`resident.htm` + profiles; §5.15 for the roster fixes). Task 4: the combined table `build_law_panel.py` is built on the current data (2,264 person-years, 316 people; §5.16) and is rerun after task 3. The old web "2005" data is now the 2006 directory source (decision #33).
 
 Always **parse all years in one command** (`people.csv` and `changelog.csv` are rebuilt from the years passed). Other candidates afterwards: step 5a (2005 bios), step 6 (`fhpmediasub` keywords), step 8 (Python vs. LLM).
 
@@ -650,6 +650,58 @@ The three 2015–16 sections are the same categories as the later site's filter 
 - Of the 14 profiles not archived in 2016, 6 are visiting or other-discipline (Duxbury, Goré, Saltzburg, Cornell, Halliday, Worrall) and 8 are resident (Buck, Choi, Cohen, Leslie, McShane, Mitchell, Ware, Woolhandler).
 - Not yet used by `match_web_ureg.py`, which still finds visiting/other-school people from titles; it could read `scope` instead.
 
+### 5.15 2006 roster vs. the "2005" directory (2026-12-10; task 3 setup)
+The web "2005" data is the faculty directory captured **20060829** (nothing was archived in 2005). It was compared with the 2006 `resident.htm` captured **20060820** (same page as 2007–2016).
+
+**Two roster-reading problems found on the 2006 page (fixed in `CONFIG` for 2006–2014; 2015–16 output unchanged):**
+- **Profile IDs are hexadecimal** (`FHPbI/1509`, `FHPbI/B561`, `FHPbI/A398`); 2015's pattern accepted digits only.
+- **A second profile view:** 29 people are linked as `PrFHPbW/<computing ID>` (e.g. `PrFHPbW/tjh9j` = Heytens), mostly new hires, general faculty and visitors. By 2010 every link is `FHPbI`. These pages are probably a different template; check after fetch.
+- **Side-by-side section headings:** "Resident Faculty" over columns 1–2 and "Visiting Faculty" over column 3 of a table. Scope is now read by column (`scopes_on()` in `parse_year`).
+
+**Result: the two rosters list the same resident faculty.**
+
+| | resident.htm 20060820 | directory 20060829 |
+|---|---|---|
+| People | 122: 76 resident, 37 visiting, 9 other discipline | 78 |
+| Resident faculty | 76 | the same 76 (Sprigman as "Christopher" / "Chris") |
+| Only on this roster | 37 visiting, 9 other discipline | Henderson (emeritus), Olson (law librarian) |
+
+- The directory is a resident-only list, consistent with `scope = resident` for it (§5.14).
+- The 12 people who were "web only" against ureg 2006 (new hires Bagley, Harmon, Heytens, Mitchell, Oliar, Brown-Nagin …) are on both 2006 rosters, so both describe the 2006–07 year after the fall hires.
+- The directory adds office numbers (its cards); resident.htm adds visitors, other-discipline faculty, scope and links to the faculty home pages (bios). **Done (decision #33):** the directory data is now `faculty_2006_directory.csv` (year 2006), and resident.htm is the 2006 roster. The matcher pairs `2006_directory` with ureg 2006 (results identical, 3 decisions relabelled); `llm_compare.py` reads the new file (still 300/300).
+
+### 5.16 Combined Law person-year table: `build_law_panel.py` (2026-12-10; task 4)
+One row per person per academic year, 2005–2025, from the Registrar (2005–2015), the website rosters (`faculty_<year>.csv`) and the 2006 directory. It reads files only; rerun it after any parse or matcher run.
+
+**Linking (union of records that share any of these):**
+- the same normalized full name (accents, punctuation, titles, Jr./III ignored);
+- website IDs: computing ID, profile number (the 7-digit Lotus Notes `FHPbI` numbers are the same numbers Drupal kept), hex `FHPbI` IDs, ORCID;
+- the matcher's `both` pairs (exact, relaxed, hand decisions);
+- the same first + last name with compatible middle names, only if the two never appear in the same source-year (decision #35).
+
+**`person_id`:** `LAW-<computing id>` (125 people), else `LAW-num<profile number>` (45), else `LAW-<name>` (146, mostly Registrar-only adjuncts before 2015). Ids are readable but **not guaranteed stable** when new years add identifiers; for example, a Registrar-only person gets a computing ID once their 2006–2014 profile link is parsed.
+
+**Checks on the current data:** one row per person-year. No person has two listings in one source-year. The `both` counts equal the matcher's (2006: 65, 2015: 87).
+
+**Review notes** in `law_people.csv`, 30 people. **All 30 were reviewed by hand (2026-12-10) and confirmed as the same person.**
+- **24 "name differs across listings":** middle initials and short forms (Rich / Richard Hynes, Doug / Douglas Ford, G. Mitu / Mitu Gulati), linked by ID or matcher. Worth a look: **Karen / Kerry Abrams** (`kla6t`; the Registrar has "Karen" in some years) and **Margaret Foster Riley / Margaret V. W. Riley** (`mf9c`). Both are linked by the matcher or ID and look like the same person.
+- **6 "linked by first + last name":**
+
+| person_id | Names | Registrar | Website |
+|---|---|---|---|
+| LAW-akb6v | Andrew K. Block, Jr. / Andrew Block | 2005–06, 2010–15 | 2020–25 |
+| LAW-num1231688 | Graeme Cooper / Graeme S. Cooper | 2005–06 | 2015–16 |
+| LAW-num1517188 | Jessica K. Lowe / Jessica Lowe | 2012–15 | 2015–16 |
+| LAW-ls9u | Leon F. Szeptycki / Leon Szeptycki | 2007–12 | 2006, 2020–25 |
+| LAW-mg5cm | Michael D. Gilbert / Michael Gilbert | 2009–15 | 2015–25 |
+| LAW-thomas-massaro | Thomas Massaro / Thomas A. Massaro | 2005–07 | none |
+
+- **Profile slugs:** early Drupal URLs used nicknames for two people (`doliar` → `do2n`, `jryan` → `jer6p`; same profile numbers). They are kept in `other_slugs`, not as computing IDs. Bare initials (`ewk`, `pbs`) are old-style computing IDs.
+
+**Counts (`panel_counts.csv`):** 2006 has 173 people: 160 Registrar, 78 directory, 65 both. The 2006 resident.htm roster is added after task 3. 2007–2014 are Registrar only until task 3. In 2015, 136 people: 102 Registrar, 121 website, 87 both, 91 resident. Each year 2016–2025 has 87–110 website-only people.
+
+**Open:** `ever_resident` and the 2006 directory's 78 "resident" include Henderson (emeritus) and Olson (librarian). Inclusion stays a §9 filtering decision.
+
 ---
 
 ## 6. Decisions log
@@ -688,6 +740,9 @@ The three 2015–16 sections are the same categories as the later site's filter 
 | 30 | `roster_additions`: add a person missing from an archived roster only when confirmed by hand, and only from a profile capture inside the normal window | Rosters can drop people for site reasons (Szeptycki 2023). The row records the roster page that does list them and says "manual addition" in `method`. Unconfirmed gaps (McShane 2022) stay gaps |
 | 31 | Education (degrees) is its own column, not part of `bio` | The Drupal 7 bio container includes the degree list; the other templates keep it separate. Degrees are useful data on their own, and a bio should be only the narrative text (step 8, §5.13) |
 | 32 | `scope` from the roster: section headings in 2015–16, the roster's own definition in other years; `resident` is the comparable series | Rosters before 2017 also list visiting and other-discipline faculty; the later rosters are resident only. Tagging, not dropping, keeps both views (§5.14) |
+| 33 | The web "2005" data is a **2006** source: `faculty_2006_directory.csv`, year 2006. Website 2005 is empty (Registrar only). The 2006 roster is `resident.htm` (`faculty_2006.csv`) | Nothing was archived in 2005; the directory was captured 20060829 and lists the same 76 resident faculty as the 2006 roster (§5.15). It is kept as a second 2006 source for its office numbers. The scraper still selects it with `--year 2005` (its cache and manifest) |
+| 34 | Combined table keeps both ranks in overlap years (`ureg_rank`, `web_rank`) | The Registrar rank is the official category; the website title is more detailed and current |
+| 35 | Panel links the same first + last name across records when middle names are compatible (one missing, or same initials) and the two never share a source-year; each such link is noted for review | The Registrar adds and drops middle initials between years (Michael Gilbert 2009–11, Michael D. Gilbert 2012–15), which split 6 people. Requiring no same-year overlap keeps two concurrent people with one name apart (§5.16) |
 
 ---
 
@@ -716,7 +771,7 @@ Every empty cell carries a status or missingness code.
 | `ureg_out/ureg_roster_2005_2015.csv` | Combined roster | Complete pending by-hand fixes |
 | `ureg_out/ureg_counts_by_school_year.csv` | Counts | Complete |
 | `wayback_law_scraper.py` | Wayback scraper; per-year `CONFIG` for 2005, 2015–2025 (incl. `roster_additions`); extractors `law_notes_directory_card`, `law_fhp_2015`, `law_drupal7_2019`, `law_drupal_2025`, `law_drupal_auto`; cross-year person key in `write_people` | Law website years done (§5.6, §5.10–5.12) |
-| `wayback_law/faculty_<year>.csv` | Person-year rows | 2005 (78), 2015 (121), 2016 (110), 2017 (90), 2018 (88), 2019 (87), 2020 (90), 2021 (99), 2022 (103), 2023 (106, incl. 1 manual addition), 2024 (108), 2025 (104) = **1,184** |
+| `wayback_law/faculty_<year>.csv` | Person-year rows | 2006_directory (78; formerly "2005", decision #33), 2015 (121), 2016 (110), 2017 (90), 2018 (88), 2019 (87), 2020 (90), 2021 (99), 2022 (103), 2023 (106, incl. 1 manual addition), 2024 (108), 2025 (104) = **1,184**. 2006–2014: fetch running (task 3) |
 | `wayback_law/people.csv`, `changelog.csv` | Person table (linked by name, computing ID, profile number or ORCID; `review_note` flags), roster per year | 192 people; 7 flagged, all checked (§5.12). Rebuilt from the years passed to `parse`, so always parse all 12 years |
 | `wayback_law/manifest_<year>.json` | Provenance for every fetched page | 2005, 2015–2025 (2023 includes Szeptycki's profile from `roster_additions`) |
 | `wayback_law/discover_<year>.csv` | Index-search candidates | 2005, 2015, 2018–2020, 2022–2025 (2016, 2017 and 2021 searches failed; homepage links used instead) |
@@ -725,7 +780,8 @@ Every empty cell carries a status or missingness code.
 | `wayback_law/cache/` | Raw archived pages | 1,203 pages, 113 MB (gitignored) |
 | `match_web_ureg.py` | Website ↔ ureg matcher (§5.9) | Done; 4 review pairs provisionally accepted |
 | `llm_compare.py`, `wayback_law/llm_compare/` | Python vs. LLM comparison (§5.13); `round1_original_python/`, `round2_fixed_python/` hold the two scorings: `sample` / `run` or `export` + `import` / `score`; `sample.csv`, `llm_inputs.zip` (upload bundle, gitignored), `out/*.json` (paid answers, keep), `compare.csv`, `adjudicate.csv` (hand decisions, keep), `summary.csv` | Done for Law (chat run, 2026-12-08) |
-| `wayback_law/match/match_*.csv`, `match_summary.csv`, `match_decisions.csv` | matcher outputs; decisions file is hand-edited | Law 2005/06 and 2015 |
+| `wayback_law/match/match_*.csv`, `match_summary.csv`, `match_decisions.csv` | matcher outputs; decisions file is hand-edited | Law 2006 directory and 2015 |
+| `build_law_panel.py`, `wayback_law/panel/` | Combined person-year table (§5.16): `law_person_year.csv`, `law_people.csv` (IDs, years, review notes), `panel_counts.csv` | Built on 2005–2025 current data; rerun after task 3 |
 | `.gitignore` | Ignores HTML, caches, `__pycache__`, `.DS_Store` | Added 2026-11-19 |
 
 ---

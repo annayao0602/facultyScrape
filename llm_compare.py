@@ -35,7 +35,12 @@ from pathlib import Path
 import wayback_law_scraper as w
 
 OUT = Path("wayback_law/llm_compare")
-YEARS = [2005, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+YEARS = [2005, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]   # scraper CONFIG keys
+
+
+def faculty_file(y):
+    """The scraper's output file for CONFIG year y (2005 is written as faculty_2006_directory.csv)."""
+    return w.OUT / w.CONFIG[y].get("output_file", f"faculty_{y}.csv")
 MODEL = "claude-opus-5-5"
 PRICE_IN, PRICE_OUT = 4.00, 20.00          # $ per million tokens for MODEL
 SEED = 8                                   # fixed so the sample is reproducible
@@ -101,10 +106,10 @@ def profile_rows():
     out = []
     for y in YEARS:
         cache = {key(p["url"]): p for p in w.load_manifest(y) if p["role"] == "profile" and p["status"] == "ok"}
-        for r in csv.DictReader(open(w.OUT / f"faculty_{y}.csv", encoding="utf-8")):
+        for r in csv.DictReader(open(faculty_file(y), encoding="utf-8")):
             p = cache.get(key(r["website_link"]))
             if p:
-                out.append({**r, "cache_file": p["cache_file"], "template": template_of(y, p["cache_file"])})
+                out.append({**r, "year": str(y), "cache_file": p["cache_file"], "template": template_of(y, p["cache_file"])})
     return out
 
 
@@ -382,8 +387,8 @@ def score():
                 decided[(r["id"], r["field"])] = (r["correct"].strip().lower(), r["note"])
     py_rows = {}
     for y in YEARS:
-        for r in csv.DictReader(open(w.OUT / f"faculty_{y}.csv", encoding="utf-8")):
-            py_rows[(r["year"], r["website_link"])] = r
+        for r in csv.DictReader(open(faculty_file(y), encoding="utf-8")):
+            py_rows[(str(y), r["website_link"])] = r
 
     comp, adj, missing = [], [], 0
     for s in samples:

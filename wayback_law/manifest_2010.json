@@ -1,0 +1,927 @@
+[
+  {
+    "role": "roster",
+    "url": "http://www.law.virginia.edu/html/faculty/resident.htm",
+    "timestamp": "20100531035314",
+    "days_from_target": 76,
+    "cache_file": "wayback_law/cache/20100531035314_1fd2538d81ed4577.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1140145",
+    "timestamp": "20110124011805",
+    "days_from_target": 162,
+    "cache_file": "wayback_law/cache/20110124011805_f5a0a7fabdc0843e.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1140169",
+    "timestamp": "20100826021620",
+    "days_from_target": 11,
+    "cache_file": "wayback_law/cache/20100826021620_5381c7b2432287c8.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1142211",
+    "timestamp": "20100605125229",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605125229_bc743179d17eeacd.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1143058",
+    "timestamp": "20100605123538",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605123538_3420d07ad716cb8c.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1143538",
+    "timestamp": "20100621073633",
+    "days_from_target": 55,
+    "cache_file": "wayback_law/cache/20100621073633_a80b580281550830.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1144315",
+    "timestamp": "20100605124448",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605124448_dc07fe8aa7d3ba68.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1144316",
+    "timestamp": "20100604234224",
+    "days_from_target": 72,
+    "cache_file": "wayback_law/cache/20100604234224_0768650d1a43025d.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1145759",
+    "timestamp": "20100605114339",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605114339_60cfe58de690a144.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1146996",
+    "timestamp": "20100605061136",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605061136_bf7587c8af90165a.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1147404",
+    "timestamp": "20100605085051",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605085051_de703e9d9f344a11.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1148732",
+    "timestamp": "20101006140226",
+    "days_from_target": 52,
+    "cache_file": "wayback_law/cache/20101006140226_dc5d67003b193101.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1149092",
+    "status": "not_archived"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1149437",
+    "status": "not_archived"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1150878",
+    "timestamp": "20101006103849",
+    "days_from_target": 52,
+    "cache_file": "wayback_law/cache/20101006103849_80568672bef6f8a8.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/5377",
+    "timestamp": "20100605120222",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605120222_6496dbda5d1efcc8.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1154200",
+    "timestamp": "20100605055027",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605055027_7fff42749c3cfe5d.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1154520",
+    "timestamp": "20100605103751",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605103751_3546369b93a5b465.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1155472",
+    "timestamp": "20100808172931",
+    "days_from_target": 7,
+    "cache_file": "wayback_law/cache/20100808172931_f7d08083fce90478.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1156614",
+    "status": "not_archived"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1159502",
+    "timestamp": "20100605122332",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605122332_da6d2625406c1acc.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1161647",
+    "timestamp": "20100605111553",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605111553_c3685bab534042aa.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1163305",
+    "timestamp": "20100605082353",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605082353_b32ee0e8b2f9228a.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1163927",
+    "timestamp": "20100605102231",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605102231_db5d2b733fb213ff.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1163964",
+    "timestamp": "20100605091636",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605091636_20a46c4c726320d6.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/D725",
+    "status": "not_archived"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1165630",
+    "timestamp": "20100605114610",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605114610_b757b674a82309df.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1166015",
+    "timestamp": "20100605110837",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605110837_5a2fe3d3c3641868.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/2131153",
+    "timestamp": "20100605113919",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605113919_5e02b4c15beb20e0.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1167304",
+    "timestamp": "20100805202236",
+    "days_from_target": 10,
+    "cache_file": "wayback_law/cache/20100805202236_5699c49f1aac8372.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1169425",
+    "timestamp": "20100605062957",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605062957_4f99edc1d5d03524.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1170573",
+    "timestamp": "20100605090459",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605090459_271924fa716d55b0.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1170965",
+    "timestamp": "20100605121402",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605121402_0d9c438c0199606b.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1172605",
+    "timestamp": "20100605124136",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605124136_da1a5ebdc5f65f02.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1174363",
+    "timestamp": "20101021024048",
+    "days_from_target": 67,
+    "cache_file": "wayback_law/cache/20101021024048_796a0b0cb6c0b1ba.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1175278",
+    "timestamp": "20100605103919",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605103919_6a6ea9a69e86150c.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1175468",
+    "timestamp": "20100605083042",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605083042_53b7d62447cddd1f.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1176517",
+    "timestamp": "20100605115527",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605115527_7fabeb0de036a43b.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1177019",
+    "status": "not_archived"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1179510",
+    "timestamp": "20100605092333",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605092333_d61c4e900ce93f8d.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1180712",
+    "timestamp": "20100605113400",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605113400_a709f9e27a2bd6d8.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1181386",
+    "timestamp": "20100605120505",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605120505_bfdbb9067a783aea.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1181626",
+    "timestamp": "20100817030701",
+    "days_from_target": 2,
+    "cache_file": "wayback_law/cache/20100817030701_32e7df58f27bd133.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1184110",
+    "timestamp": "20100605122935",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605122935_6a84a1a4502fc6e0.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1185883",
+    "timestamp": "20100605075035",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605075035_e1e9ba34b2f1432d.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1186770",
+    "timestamp": "20100613143942",
+    "days_from_target": 63,
+    "cache_file": "wayback_law/cache/20100613143942_d1cb964414f6adb4.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1186864",
+    "timestamp": "20100605093906",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605093906_9f44ad7ea9817870.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/2477",
+    "status": "not_archived"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1186861",
+    "timestamp": "20100605024037",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605024037_1dcf3c98a89ac176.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1187875",
+    "timestamp": "20100605123942",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605123942_60f6f619a8ce311a.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1189376",
+    "status": "not_archived"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1191856",
+    "timestamp": "20100605105434",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605105434_d6e1612f5322e154.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1192158",
+    "timestamp": "20100930094126",
+    "days_from_target": 46,
+    "cache_file": "wayback_law/cache/20100930094126_d5a2f5bfde46eadf.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1192475",
+    "timestamp": "20100605123128",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605123128_54ee30c418a32b6f.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1192647",
+    "timestamp": "20100605080429",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605080429_779c4d233e938fa5.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1194120",
+    "timestamp": "20100604141651",
+    "days_from_target": 72,
+    "cache_file": "wayback_law/cache/20100604141651_bcf76ae0c93ef7c6.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1194158",
+    "status": "not_archived"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1194571",
+    "timestamp": "20100605075244",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605075244_826436c5a51de456.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1195694",
+    "timestamp": "20100626111427",
+    "days_from_target": 50,
+    "cache_file": "wayback_law/cache/20100626111427_d6452c37c3ab1f95.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1196152",
+    "timestamp": "20100912200926",
+    "days_from_target": 28,
+    "cache_file": "wayback_law/cache/20100912200926_8b6fa4a7d460aeaf.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1196477",
+    "timestamp": "20100605121442",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605121442_c329fcaed1a305c9.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1200266",
+    "timestamp": "20100604234515",
+    "days_from_target": 72,
+    "cache_file": "wayback_law/cache/20100604234515_3b424334500f0acc.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1202931",
+    "timestamp": "20100605083213",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605083213_ed06c60e3d6de58b.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/3342",
+    "timestamp": "20100218125818",
+    "days_from_target": 178,
+    "cache_file": "wayback_law/cache/20100218125818_c1a43e4bba26d3c7.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1203484",
+    "timestamp": "20100605081631",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605081631_4c62cc6e44ea3520.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1204870",
+    "timestamp": "20101021023532",
+    "days_from_target": 67,
+    "cache_file": "wayback_law/cache/20101021023532_2241cc2a31815570.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1204912",
+    "timestamp": "20100605123806",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605123806_f675ffcaa995fa9d.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/B259",
+    "timestamp": "20100605073725",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605073725_87a49456dba97998.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1205913",
+    "timestamp": "20100605110157",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605110157_dc0ced9a03015806.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1206076",
+    "timestamp": "20100603120220",
+    "days_from_target": 73,
+    "cache_file": "wayback_law/cache/20100603120220_3c23a513e37123a2.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1206421",
+    "timestamp": "20100613143718",
+    "days_from_target": 63,
+    "cache_file": "wayback_law/cache/20100613143718_76c2dc4c4158a3ba.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1206652",
+    "timestamp": "20100605000200",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605000200_4b52859da25502c2.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1207304",
+    "timestamp": "20100614214121",
+    "days_from_target": 62,
+    "cache_file": "wayback_law/cache/20100614214121_47c0de7b1fa47b67.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1207404",
+    "timestamp": "20100605121624",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605121624_a5a0edc6856f94a8.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1208764",
+    "timestamp": "20100605095157",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605095157_cce5f0be69a441f5.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1209145",
+    "timestamp": "20100605074744",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605074744_1b3cf7db25a79693.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1211027",
+    "timestamp": "20100605113643",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605113643_dd4b3b1bd6960d98.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1211247",
+    "timestamp": "20100605053658",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605053658_cd3f3eb651c0918d.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1211911",
+    "status": "not_archived"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/2088622",
+    "timestamp": "20100605085326",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605085326_836abf72db2a6165.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1213470",
+    "timestamp": "20100605081153",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605081153_01d50651e06cccf0.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/2131168",
+    "timestamp": "20100604235215",
+    "days_from_target": 72,
+    "cache_file": "wayback_law/cache/20100604235215_468d7c8836733d56.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1217501",
+    "timestamp": "20100605060815",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605060815_9bc097bab4e40a38.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1218291",
+    "timestamp": "20100614224913",
+    "days_from_target": 62,
+    "cache_file": "wayback_law/cache/20100614224913_aac90ea5d53d406f.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1218457",
+    "timestamp": "20100605084838",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605084838_a1af2b6fcc041c4a.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1220397",
+    "timestamp": "20100605061931",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605061931_d997ac0ce0c7ae09.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1220350",
+    "timestamp": "20100605083956",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605083956_ea181293e800ffa4.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1222709",
+    "timestamp": "20100604142332",
+    "days_from_target": 72,
+    "cache_file": "wayback_law/cache/20100604142332_f85fc39ca57be310.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1223318",
+    "timestamp": "20100605101452",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605101452_c7f85e25469edfbf.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1223683",
+    "timestamp": "20100605053755",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605053755_887300eac31c73a7.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1231688",
+    "timestamp": "20100605120027",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605120027_cfe1d7bba85eb20d.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1155847",
+    "status": "not_archived"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/2141954",
+    "timestamp": "20100605110445",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605110445_e072d4aed57f5c3a.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1160582",
+    "status": "not_archived"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1167644",
+    "timestamp": "20100605111209",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605111209_744567c6e5f36eb5.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1171363",
+    "timestamp": "20100605100037",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605100037_df76ad7b429c8c6f.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1232550",
+    "timestamp": "20100605104634",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605104634_2c08cfd7555841e9.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1175454",
+    "timestamp": "20100605122043",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605122043_92a933f0b9302b8b.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/2133554",
+    "timestamp": "20100605092701",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605092701_73712e01aa6922fe.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1185119",
+    "status": "not_archived"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1204914",
+    "timestamp": "20100605094416",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605094416_d3fa83cc7d948d88.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1231844",
+    "timestamp": "20100605082222",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605082222_bf84047fb0bf0119.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1232645",
+    "timestamp": "20100605082634",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605082634_18bf05f21279e349.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1205629",
+    "timestamp": "20100605102355",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605102355_97e753944daa6b95.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1211702",
+    "timestamp": "20100605112340",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605112340_9eb461cfb41fe176.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/D792",
+    "status": "not_archived"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1501540",
+    "timestamp": "20100604233703",
+    "days_from_target": 72,
+    "cache_file": "wayback_law/cache/20100604233703_b15353e27dd02756.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/2136464",
+    "status": "not_archived"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1145562",
+    "timestamp": "20101001224454",
+    "days_from_target": 47,
+    "cache_file": "wayback_law/cache/20101001224454_645b2aa1430d26d0.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1148646",
+    "status": "not_archived"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1152928",
+    "timestamp": "20100605075557",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605075557_e6f70364a6ea8d20.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1152925",
+    "timestamp": "20100605121127",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605121127_c0f2d0ecc6a5ca86.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1155294",
+    "timestamp": "20100605084342",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605084342_a8ac0872211c6afd.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1161992",
+    "timestamp": "20100605091030",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605091030_0484d2e7268ccc90.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/faculty.nsf/FHPbI/1166504",
+    "timestamp": "20100605080631",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605080631_c9985de41432a154.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1189712",
+    "timestamp": "20100605124658",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605124658_deccdd46f6df41aa.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1204950",
+    "timestamp": "20100605115131",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605115131_677d33970c66ffb5.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1207968",
+    "status": "not_archived"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1208963",
+    "timestamp": "20100605090046",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605090046_9fcb6d1cfabe9d04.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1216848",
+    "timestamp": "20100605060959",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605060959_0c294b59063824bd.html",
+    "status": "ok"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1220948",
+    "status": "not_archived"
+  },
+  {
+    "role": "profile",
+    "url": "http://www.law.virginia.edu/lawweb/Faculty.nsf/FHPbI/1220985",
+    "timestamp": "20100605074419",
+    "days_from_target": 71,
+    "cache_file": "wayback_law/cache/20100605074419_9d70dc6621e78105.html",
+    "status": "ok"
+  }
+]

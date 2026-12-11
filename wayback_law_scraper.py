@@ -122,7 +122,10 @@ CONFIG[2016]["extractor"] = "law_fhp_2015"
 for _y in range(2006, 2015):
     CONFIG[_y]["roster_url"] = CONFIG[2015]["roster_url"]
     CONFIG[_y]["roster_window_days"] = 120
-    CONFIG[_y]["profile_regex"] = CONFIG[2015]["profile_regex"]
+    # profile IDs are hexadecimal before ~2010 (FHPbI/1509, FHPbI/B561, FHPbI/A398); 2015's pattern is digits only.
+    # 2006 also links 29 people through a second view keyed by computing ID (PrFHPbW/tjh9j = Heytens): mostly
+    # new hires and general faculty. That view is likely a different page template; check after fetch.
+    CONFIG[_y]["profile_regex"] = r"/lawweb/[Ff]aculty\.nsf/(?:FHPbI/[0-9A-Fa-f]+|PrFHPbW/[A-Za-z0-9]+)$"
     CONFIG[_y]["extractor"] = "law_fhp_2015"     # placeholder: 2015 template only; verify after fetch
 
 for _y in (*range(2006, 2015), 2015, 2016):
@@ -177,6 +180,12 @@ CONFIG[2023]["roster_additions"] = [
 
 # Profile extractors (structure-based; CSS selectors alone can't reach these fields).
 # Name of a function in EXTRACTORS; it overrides the CSS selectors in CONFIG[year]["profile"].
+# The "2005" config is really a 2006 source (decision #33): nothing was archived in 2005, and the closest
+# capture of the 2005 directory is 20060829. Its rows are written as year 2006 to faculty_2006_directory.csv,
+# a second 2006 source next to faculty_2006.csv (resident.htm, the 2006 roster). Same 76 resident faculty
+# (§5.15); the directory adds office numbers. `--year 2005` still selects this config (cache and manifest).
+CONFIG[2005]["label_year"] = 2006
+CONFIG[2005]["output_file"] = "faculty_2006_directory.csv"
 CONFIG[2005]["extractor"] = "law_notes_directory_card"   # 2005-06 directory cards: name, title, Office:
 CONFIG[2015]["extractor"] = "law_fhp_2015"               # 2015 faculty home pages: sidebar + body
 
@@ -194,7 +203,10 @@ _last_request = 0.0
 def make_session():
     s = requests.Session()
     s.headers["User-Agent"] = USER_AGENT
-    retry = Retry(total=3, backoff_factor=2, status_forcelist=[429, 500, 502, 503, 504])
+    # Wayback answers 503/429 when overloaded or rate-limiting; back off for up to ~10 minutes
+    # (5, 10, 20, 40, 80, 160, 300 s) before giving up. Fetched pages are cached, so a rerun resumes.
+    retry = Retry(total=7, backoff_factor=5, backoff_max=300, status_forcelist=[429, 500, 502, 503, 504],
+                  respect_retry_after_header=True)
     s.mount("https://", HTTPAdapter(max_retries=retry))
     return s
 
@@ -799,19 +811,49 @@ def parse_year(year):
     roster_method = "css" if cfg["item"] else ("profile-link heuristic" if cfg["profile_regex"] else "none")
 
     def scopes_on(rp):
-        """profile link -> (scope, source) from the section heading above it (roster_sections)."""
+        """profile link -> (scope, source) from its section heading (roster_sections).
+        Headings can be side by side in a table (2006: "Resident Faculty" over columns 1-2, "Visiting
+        Faculty" over column 3, names in the next row), so a link inside such a table takes the heading
+        of its own cell, else of the nearest heading row above, by column. Otherwise: the heading above it."""
         sec = cfg.get("roster_sections")
         if not sec:
             return {}
+        tag = sec["tag"]
+
+        def label(h):
+            head = _norm(h.get_text(" "))
+            return sec["map"].get(head, f"unknown ({head})"), f'roster section "{head}"'
+
+        def col_index(td):
+            i = 0
+            for c in td.find_previous_siblings("td"):
+                i += int(c.get("colspan", 1) or 1)
+            return i
+
+        def in_table(a):
+            td = a.find_parent("td")
+            if not td:
+                return None
+            before = [h for h in td.find_all(tag) if h in a.find_all_previous(tag)]
+            if before:
+                return label(before[-1])
+            tr = td.find_parent("tr")
+            col = col_index(td)
+            for row in tr.find_previous_siblings("tr"):
+                cells = [(col_index(c), c) for c in row.find_all("td", recursive=False) if c.find(tag)]
+                if cells:
+                    left = [c for i, c in cells if i <= col]
+                    return label(left[-1].find_all(tag)[-1]) if left else None
+            return None
+
         out, cur = {}, None
-        for el in soup_of(rp["cache_file"]).find_all([sec["tag"], "a"]):
-            if el.name == sec["tag"]:
-                head = _norm(el.get_text(" "))
-                cur = sec["map"].get(head, f"unknown ({head})")
-                cur_head = head
-            elif el.get("href") and cur:
-                out.setdefault(url_key(urldefrag(urljoin(rp["url"], el["href"]))[0]),
-                               (cur, f'roster section "{cur_head}"'))
+        for el in soup_of(rp["cache_file"]).find_all([tag, "a"]):
+            if el.name == tag:
+                cur = label(el)
+            elif el.get("href"):
+                got = in_table(el) or cur
+                if got:
+                    out.setdefault(url_key(urldefrag(urljoin(rp["url"], el["href"]))[0]), got)
         return out
 
     # (name, roster_title, link, roster_office, roster_source_url, roster_snapshot_ts, roster_method, scope)
@@ -832,7 +874,7 @@ def parse_year(year):
         if not key or key in seen:
             continue
         seen.add(key)
-        row = {"year": year, "name": name, "website_link": link or NOT_PRESENT,
+        row = {"year": cfg.get("label_year", year), "name": name, "website_link": link or NOT_PRESENT,
                "scope": scope or NOT_PRESENT, "scope_source": scope_src,
                "roster_source_url": src_url, "roster_snapshot_ts": src_ts}
         prof = by_url.get(link) or by_url_ci.get(url_key(link))
@@ -869,7 +911,7 @@ def parse_year(year):
             })
         rows.append(row)
 
-    path = OUT / f"faculty_{year}.csv"
+    path = OUT / cfg.get("output_file", f"faculty_{year}.csv")
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         w.writeheader()
@@ -880,7 +922,8 @@ def parse_year(year):
     profiles = [p for p in manifest if p["role"] == "profile"]
     roster = next((p for p in roster_pages if p["role"] == "roster"), {})
     return rows, {
-        "year": year, "target": cfg["target"], "roster_url": cfg["roster_url"],
+        "year": cfg.get("label_year", year), "source_file": cfg.get("output_file", f"faculty_{year}.csv"),
+        "target": cfg["target"], "roster_url": cfg["roster_url"],
         "roster_snapshot_ts": roster.get("timestamp", ""),
         "roster_days_from_target": roster.get("days_from_target", ""),
         "roster_pages_missing": sum(p["status"] != "ok" for p in manifest if p["role"] != "profile"),

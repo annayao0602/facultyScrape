@@ -3,8 +3,9 @@
 match_web_ureg.py: match a school's website roster (Wayback) to the Registrar (ureg) roster
 for the same people, and label everyone both / web_only / ureg_only with a reason.
 
-Pairs (website year -> ureg year) default to Law's: 2005 -> 2006 (the "2005" web roster is an
-Aug 2006 snapshot; PROGRESS.md decision #21) and 2015 -> 2015.
+Pairs (website source -> ureg year) default to Law's: 2006_directory -> 2006 (the Aug 2006 faculty
+directory, formerly labelled web "2005"; PROGRESS.md decisions #21, #33) and 2015 -> 2015. A website
+source is the part of the file name after "faculty_": 2015 -> faculty_2015.csv.
 
 Matching stages, applied in order, one-to-one (each ureg person used at most once):
   1. manual   decisions recorded in match_decisions.csv (always win)
@@ -21,10 +22,11 @@ Every unmatched person gets a reason (visiting / other school per title, in ureg
 year, adjunct, emeritus, listed under another school in ureg, ...).
 
 Usage
-  python match_web_ureg.py                         # Law, 2005->2006 and 2015->2015
+  python match_web_ureg.py                         # Law, 2006_directory->2006 and 2015->2015
+  python match_web_ureg.py --pair 2006:2006 --pair 2007:2007   # after the 2006-2014 fetch
   python match_web_ureg.py --pair 2015:2015 --review-threshold 0.75
 
-Inputs   wayback_law/faculty_<webyear>.csv, ureg_out/ureg_roster_2005_2015.csv
+Inputs   wayback_law/faculty_<websource>.csv, ureg_out/ureg_roster_2005_2015.csv
 Outputs  wayback_law/match/match_<webyear>.csv      one row per person (both / web_only / ureg_only / review)
          wayback_law/match/match_summary.csv         counts and agreement rates
          wayback_law/match/match_decisions.csv       manual review queue + your decisions (kept across runs)
@@ -375,13 +377,14 @@ def summarize(rows):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--pair", action="append", help="WEBYEAR:UREGYEAR (repeatable). Default 2005:2006 2015:2015")
+    ap.add_argument("--pair", action="append",
+                    help="WEBSOURCE:UREGYEAR (repeatable), e.g. 2015:2015. Default 2006_directory:2006 2015:2015")
     ap.add_argument("--school", default="Law")
     ap.add_argument("--review-threshold", type=float, default=0.80,
                     help="surname similarity (difflib ratio) at or above which a pair with agreeing first "
                          "names is queued for review (default 0.80). Fuzzy pairs are never accepted automatically.")
     args = ap.parse_args()
-    pairs = [tuple(map(int, p.split(":"))) for p in (args.pair or ["2005:2006", "2015:2015"])]
+    pairs = [(p.split(":")[0], int(p.split(":")[1])) for p in (args.pair or ["2006_directory:2006", "2015:2015"])]
 
     ureg_all = read_csv(UREG)
     decisions = load_decisions()
